@@ -679,9 +679,11 @@
     };
 
     const scheduleWave = () => {
-      const restMs = rate === 'hero' ? 2800 : 5200; // Rest peacefully in crisp gold between waves (like video!)
+      const restMs = rate === 'hero'
+        ? 3800 + Math.random() * 2900   // Organic unhurried pause between hero waves (3.8–6.7 s)
+        : 6800 + Math.random() * 4800;  // Rare subtle shimmer on navbar/footer (6.8–11.6 s)
       setTimeout(() => {
-        runWave();
+        if (!document.hidden) runWave();
         scheduleWave();
       }, restMs);
     };
@@ -698,6 +700,124 @@
   }
 
   document.querySelectorAll('.greek-morph').forEach(initGreekMorph);
+
+  // ── 13b) Rare Ambient Greek-Glyph Whisper on Important Headings ──
+  // Picks one visible heading at long random intervals (6.5–14.5 s), flickers
+  // 1–2 letters through matched Greek runes, and restores the exact original text.
+  if (!prefersReduced) {
+    const GREEK_MAP = {
+      A: ['Λ', 'Α'], B: ['Β'], C: ['Σ', 'Κ'], D: ['Δ'], E: ['Ξ', 'Σ'],
+      F: ['Φ'], G: ['Γ'], H: ['Η'], I: ['Ι'], K: ['Κ'], L: ['Λ'],
+      M: ['Μ'], N: ['Ν', 'Π'], O: ['Θ', 'Ω'], P: ['Ρ', 'Π'], Q: ['Θ'],
+      R: ['Ρ'], S: ['Σ'], T: ['Τ'], U: ['Υ'], V: ['Ν'], W: ['Ω'],
+      X: ['Χ'], Y: ['Ψ', 'Υ'], Z: ['Ζ']
+    };
+    const AMBIENT_SEL = '.section-title, .lore-chapter-title, .lin-name, .beta-title, .sys-body h3';
+    let lastAmbientEl = null;
+
+    const normalizeLetter = (ch) =>
+      ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+
+    const triggerAmbientWhisper = () => {
+      if (document.hidden || !gateClosed) return;
+      const vh = window.innerHeight || 800;
+      const candidates = [...document.querySelectorAll(AMBIENT_SEL)].filter(el => {
+        if (el.dataset.runeBusy === '1') return false;
+        if (el.childNodes.length !== 1 || el.firstChild.nodeType !== 3) return false;
+        const txt = el.textContent;
+        if (!txt || txt.trim().length < 4) return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && r.top < vh * 0.92 && r.bottom > 56;
+      });
+      if (!candidates.length) return;
+
+      const pool = candidates.length > 1 ? candidates.filter(e => e !== lastAmbientEl) : candidates;
+      const el = pool[Math.floor(Math.random() * pool.length)];
+      lastAmbientEl = el;
+
+      const origText = el.textContent;
+      const charIndices = [];
+      for (let i = 0; i < origText.length; i++) {
+        const key = normalizeLetter(origText[i]);
+        if (GREEK_MAP[key]) charIndices.push({ idx: i, runes: GREEK_MAP[key], orig: origText[i] });
+      }
+      if (!charIndices.length) return;
+
+      // Pick 1–2 distinct random letters (kept subtle & majestic)
+      const count = charIndices.length > 6 && Math.random() < 0.48 ? 2 : 1;
+      const chosen = [];
+      while (chosen.length < count && charIndices.length) {
+        const pickAt = Math.floor(Math.random() * charIndices.length);
+        chosen.push(charIndices.splice(pickAt, 1)[0]);
+      }
+      chosen.sort((a, b) => a.idx - b.idx);
+
+      el.dataset.runeBusy = '1';
+      el.setAttribute('aria-label', origText);
+      const frag = document.createDocumentFragment();
+      const runeSpans = [];
+      let cursor = 0;
+      for (const c of chosen) {
+        if (c.idx > cursor) frag.appendChild(document.createTextNode(origText.slice(cursor, c.idx)));
+        const sp = document.createElement('span');
+        sp.className = 'ambient-rune';
+        sp.setAttribute('aria-hidden', 'true');
+        sp.textContent = c.orig;
+        frag.appendChild(sp);
+        runeSpans.push({ sp, info: c });
+        cursor = c.idx + 1;
+      }
+      if (cursor < origText.length) frag.appendChild(document.createTextNode(origText.slice(cursor)));
+
+      el.textContent = '';
+      el.appendChild(frag);
+
+      // Subtle staggered rune shimmer (each letter morphs & settles back gently)
+      let maxEnd = 0;
+      runeSpans.forEach(({ sp, info }, n) => {
+        const delay = n * (140 + Math.floor(Math.random() * 140));
+        const hold = 360 + Math.floor(Math.random() * 240);
+        maxEnd = Math.max(maxEnd, delay + hold + 140);
+
+        setTimeout(() => {
+          if (el.dataset.runeBusy !== '1' || !sp.isConnected) return;
+          sp.classList.add('lit');
+          sp.textContent = info.runes[0];
+        }, delay + 30);
+
+        if (info.runes.length > 1) {
+          setTimeout(() => {
+            if (el.dataset.runeBusy !== '1' || !sp.isConnected) return;
+            sp.textContent = info.runes[1];
+          }, delay + Math.floor(hold * 0.55));
+        }
+
+        setTimeout(() => {
+          if (el.dataset.runeBusy !== '1' || !sp.isConnected) return;
+          sp.textContent = info.orig;
+          sp.classList.remove('lit');
+        }, delay + hold);
+      });
+
+      // Restore clean plain text node once complete (only if external i18n/tab hasn't changed it!)
+      setTimeout(() => {
+        if (el.querySelector('.ambient-rune')) {
+          el.textContent = origText;
+        }
+        el.removeAttribute('aria-label');
+        delete el.dataset.runeBusy;
+      }, maxEnd);
+    };
+
+    const scheduleAmbientWhisper = () => {
+      const waitMs = 6500 + Math.random() * 8000; // Long organic 6.5–14.5 s pause
+      setTimeout(() => {
+        triggerAmbientWhisper();
+        scheduleAmbientWhisper();
+      }, waitMs);
+    };
+    setTimeout(scheduleAmbientWhisper, 4200);
+  }
 
   // ── 14) Ambient Background Music (Seamless Loop + Auto-unlock) ──
   const bgMusic = document.getElementById('bgMusic');

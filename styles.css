@@ -647,6 +647,14 @@ body::after {
   opacity: 0.94;
   text-shadow: 0 0 20px rgba(255, 232, 160, 0.92), 0 0 40px rgba(234, 185, 92, 0.65) !important;
 }
+.ambient-rune {
+  display: inline;
+  transition: color 0.16s ease, text-shadow 0.2s ease;
+}
+.ambient-rune.lit {
+  color: #fffbe6;
+  text-shadow: 0 0 10px rgba(255, 238, 178, 0.95), 0 0 24px rgba(234, 185, 92, 0.72), 0 0 38px rgba(var(--lin-rgb, 34, 211, 238), 0.35);
+}
 .title-spark-line {
   display: block;
   position: relative;

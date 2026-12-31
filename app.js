@@ -46,6 +46,7 @@
     renderLineageDetail(activeLineageId);
     renderGallery();
     populateBetaLineages();
+    if (typeof updateAudioLabel === 'function') updateAudioLabel();
   }
 
   document.querySelectorAll('.lang-btn').forEach(btn => {
@@ -649,6 +650,107 @@
   }
 
   document.querySelectorAll('.greek-morph').forEach(initGreekMorph);
+
+  // ── 14) Ambient Background Music (Seamless Loop + Auto-unlock) ──
+  const bgMusic = document.getElementById('bgMusic');
+  const audioToggle = document.getElementById('audioToggle');
+  const TARGET_VOL = 0.55;
+  let fadeRaf = null;
+  let userMuted = localStorage.getItem('aetherborn_audio_muted') === '1';
+
+  function updateAudioLabel() {
+    if (!audioToggle || !bgMusic) return;
+    const isPlaying = !bgMusic.paused && !bgMusic.muted;
+    audioToggle.classList.toggle('playing', isPlaying);
+    audioToggle.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
+    const lbl = t(isPlaying ? 'audio_mute' : 'audio_play');
+    audioToggle.setAttribute('aria-label', lbl);
+    audioToggle.setAttribute('title', lbl);
+  }
+
+  function fadeVolume(to, durationMs = 700, onDone) {
+    if (!bgMusic) return;
+    if (fadeRaf) cancelAnimationFrame(fadeRaf);
+    const from = bgMusic.volume;
+    const start = performance.now();
+    const step = (now) => {
+      const p = Math.min(1, (now - start) / durationMs);
+      bgMusic.volume = Math.max(0, Math.min(1, from + (to - from) * p));
+      if (p < 1) {
+        fadeRaf = requestAnimationFrame(step);
+      } else {
+        fadeRaf = null;
+        if (onDone) onDone();
+      }
+    };
+    fadeRaf = requestAnimationFrame(step);
+  }
+
+  function startMusic() {
+    if (!bgMusic) return Promise.resolve(false);
+    bgMusic.muted = false;
+    bgMusic.volume = 0;
+    return bgMusic.play().then(() => {
+      fadeVolume(TARGET_VOL, 900);
+      updateAudioLabel();
+      return true;
+    }).catch(() => {
+      updateAudioLabel();
+      return false;
+    });
+  }
+
+  function stopMusic() {
+    if (!bgMusic) return;
+    fadeVolume(0, 320, () => {
+      bgMusic.pause();
+      updateAudioLabel();
+    });
+  }
+
+  if (bgMusic && audioToggle) {
+    bgMusic.volume = 0;
+
+    // Disarm gesture unlock once active or explicitly muted
+    const onFirstGesture = (e) => {
+      if (e.target && e.target.closest && e.target.closest('#audioToggle')) {
+        removeGestureHooks();
+        return;
+      }
+      if (!userMuted && bgMusic.paused) {
+        startMusic().then(ok => { if (ok) removeGestureHooks(); });
+      } else {
+        removeGestureHooks();
+      }
+    };
+    const removeGestureHooks = () => {
+      window.removeEventListener('pointerdown', onFirstGesture);
+      window.removeEventListener('keydown', onFirstGesture);
+    };
+
+    audioToggle.addEventListener('click', () => {
+      if (bgMusic.paused || bgMusic.muted) {
+        userMuted = false;
+        localStorage.setItem('aetherborn_audio_muted', '0');
+        removeGestureHooks();
+        startMusic();
+      } else {
+        userMuted = true;
+        localStorage.setItem('aetherborn_audio_muted', '1');
+        stopMusic();
+      }
+    });
+
+    if (!userMuted) {
+      startMusic().then(ok => {
+        if (!ok) {
+          window.addEventListener('pointerdown', onFirstGesture, { passive: true });
+          window.addEventListener('keydown', onFirstGesture, { passive: true });
+        }
+      });
+    }
+    updateAudioLabel();
+  }
 
   // Boot!
   applyLang(currentLang);

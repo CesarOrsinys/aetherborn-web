@@ -14,6 +14,8 @@ window.AETHER_I18N = {
     nav_gallery: "Archivo",
     nav_faq: "Oráculo",
     nav_beta_cta: "Acceso Beta",
+    audio_play: "Activar música",
+    audio_mute: "Silenciar música",
 
     hero_eyebrow: "BETA CERRADA · UNREAL ENGINE 5.8",
     hero_tagline: "Fuiste extranjero bajo un cielo de hierro; al decimosexto invierno, la sangre antigua rompió el silencio.",
@@ -135,6 +137,8 @@ window.AETHER_I18N = {
     nav_gallery: "Archive",
     nav_faq: "Oracle",
     nav_beta_cta: "Beta Access",
+    audio_play: "Play music",
+    audio_mute: "Mute music",
 
     hero_eyebrow: "CLOSED BETA · UNREAL ENGINE 5.8",
     hero_tagline: "You walked as a stranger beneath a sky of iron; in your sixteenth winter, ancient blood broke the silence.",
@@ -256,6 +260,8 @@ window.AETHER_I18N = {
     nav_gallery: "Arquivo",
     nav_faq: "Oráculo",
     nav_beta_cta: "Acesso Beta",
+    audio_play: "Ativar música",
+    audio_mute: "Silenciar música",
 
     hero_eyebrow: "BETA FECHADO · UNREAL ENGINE 5.8",
     hero_tagline: "Foste estrangeiro sob um céu de ferro; no décimo sexto inverno, o sangue antigo rompeu o silêncio.",

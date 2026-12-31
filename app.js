@@ -26,6 +26,10 @@
     preloader.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('no-scroll');
     document.body.classList.add('loaded');
+    const gv = document.getElementById('gateVideo');
+    const hv = document.getElementById('heroVideo');
+    if (gv) setTimeout(() => { try { gv.pause(); } catch {} }, 800);
+    if (hv && hv.paused) hv.play().catch(() => {});
     if (typeof window.__aetherEnterAudio === 'function') {
       window.__aetherEnterAudio(withSound);
     }

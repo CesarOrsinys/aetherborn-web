@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="assets/img/favicon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 
 <body>
@@ -23,7 +23,10 @@
 
   <!-- Ceremonial AAA Entry Gate (guarantees sound on first click across desktop & mobile) -->
   <div id="preloader" class="preloader gate-screen" role="dialog" aria-modal="true" aria-labelledby="gateWord">
-    <div class="gate-bg" aria-hidden="true"></div>
+    <div class="gate-bg" aria-hidden="true">
+      <video id="gateVideo" class="gate-bg-video" src="assets/video/hero_elida.mp4" poster="assets/img/hero_elida.jpg"
+        autoplay loop muted playsinline preload="auto"></video>
+    </div>
     <div class="gate-vignette" aria-hidden="true"></div>
     <div class="gate-inner">
       <div class="preloader-crest">
@@ -86,8 +89,8 @@
     <!-- ══════════════ HERO ══════════════ -->
     <section id="hero" class="hero">
       <div class="hero-media" id="heroMedia">
-        <img id="heroImg" src="assets/img/hero_elida.jpg" alt="Mount Elida"
-          onerror="this.src='assets/img/mount_elida.jpg'" />
+        <video id="heroVideo" class="hero-bg-video" src="assets/video/hero_elida.mp4" poster="assets/img/hero_elida.jpg"
+          autoplay loop muted playsinline preload="auto"></video>
       </div>
       <div class="hero-vignette" aria-hidden="true"></div>
       <canvas id="heroCanvas" class="hero-canvas" aria-hidden="true"></canvas>
@@ -426,7 +429,7 @@
 
   <script src="i18n.js?v=2"></script>
   <script src="data/lineages.js"></script>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 
 </html>

@@ -77,11 +77,23 @@
   // Mobile nav
   const menuToggle = document.getElementById('menuToggle');
   const mainNav = document.querySelector('.main-nav');
-  menuToggle.addEventListener('click', () => {
+  const closeMenu = () => {
+    mainNav.classList.remove('open');
+    menuToggle.classList.remove('open');
+    menuToggle.setAttribute('aria-expanded', 'false');
+  };
+  menuToggle.addEventListener('click', (e) => {
+    e.stopPropagation();
     const open = mainNav.classList.toggle('open');
+    menuToggle.classList.toggle('open', open);
     menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
   });
-  navLinks.forEach(a => a.addEventListener('click', () => mainNav.classList.remove('open')));
+  navLinks.forEach(a => a.addEventListener('click', closeMenu));
+  document.addEventListener('click', (e) => {
+    if (mainNav.classList.contains('open') && !mainNav.contains(e.target) && !menuToggle.contains(e.target)) {
+      closeMenu();
+    }
+  });
 
   // ── 4) Custom Cinematic Cursor & Magnetic Buttons ──
   const cRing = document.getElementById('cursorRing');
@@ -143,7 +155,7 @@
   window.addEventListener('mousemove', e => {
     mouseNormX = e.clientX / window.innerWidth;
     mouseNormY = e.clientY / window.innerHeight;
-    if (window.scrollY < window.innerHeight) {
+    if (finePointer && window.scrollY < window.innerHeight) {
       const tx = (0.5 - mouseNormX) * 26;
       const ty = (0.5 - mouseNormY) * 18;
       heroMedia.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
@@ -404,20 +416,22 @@
   }
   requestAnimationFrame(drawMiniTree);
 
-  // ── 9) 3D Tilt Spotlight Cards ──
-  document.querySelectorAll('[data-tilt]').forEach(card => {
-    card.addEventListener('mousemove', e => {
-      const r = card.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width;
-      const py = (e.clientY - r.top) / r.height;
-      const rx = (0.5 - py) * 9;
-      const ry = (px - 0.5) * 11;
-      card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
-      card.style.setProperty('--mx', `${px * 100}%`);
-      card.style.setProperty('--my', `${py * 100}%`);
+  // ── 9) 3D Tilt Spotlight Cards (desktop fine pointer only) ──
+  if (finePointer) {
+    document.querySelectorAll('[data-tilt]').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
+        const rx = (0.5 - py) * 9;
+        const ry = (px - 0.5) * 11;
+        card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
+        card.style.setProperty('--mx', `${px * 100}%`);
+        card.style.setProperty('--my', `${py * 100}%`);
+      });
+      card.addEventListener('mouseleave', () => { card.style.transform = ''; });
     });
-    card.addEventListener('mouseleave', () => { card.style.transform = ''; });
-  });
+  }
 
   // ── 10) Media Gallery & Fullscreen Lightbox ──
   const GALLERY = [
@@ -460,6 +474,17 @@
   document.getElementById('lbPrev').addEventListener('click', () => openLightbox(lbIndex - 1));
   document.getElementById('lbNext').addEventListener('click', () => openLightbox(lbIndex + 1));
   lb.addEventListener('click', e => { if (e.target === lb) closeLightbox(); });
+  // Touch swipe navigation in Lightbox
+  let lbTouchX = null;
+  lb.addEventListener('touchstart', e => {
+    if (e.touches && e.touches.length === 1) lbTouchX = e.touches[0].clientX;
+  }, { passive: true });
+  lb.addEventListener('touchend', e => {
+    if (lbTouchX === null || !e.changedTouches || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - lbTouchX;
+    lbTouchX = null;
+    if (Math.abs(dx) > 48) openLightbox(dx < 0 ? lbIndex + 1 : lbIndex - 1);
+  }, { passive: true });
   window.addEventListener('keydown', e => {
     if (!lb.classList.contains('open')) return;
     if (e.key === 'Escape') closeLightbox();

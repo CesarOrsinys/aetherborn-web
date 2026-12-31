@@ -15,6 +15,31 @@
 
   const t = (key) => (I18N[currentLang] && I18N[currentLang][key]) || I18N.es[key] || key;
 
+  // ── 0) Always start cleanly at the top on reload (no stuck scroll/hash) ──
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  if (window.location.hash) {
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
+  window.scrollTo(0, 0);
+
+  // Smooth in-page navigation without changing the browser URL
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', (e) => {
+      const href = link.getAttribute('href');
+      if (!href || href === '#') return;
+      if (href === '#hero' || href === '#top') {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const target = document.querySelector(href);
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
   // ── 1) Ceremonial AAA Entry Gate (guarantees sound on first user click across all browsers & mobile) ──
   const preloader = document.getElementById('preloader');
   let gateClosed = false;

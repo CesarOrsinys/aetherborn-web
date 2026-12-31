@@ -689,6 +689,12 @@
   function startMusic() {
     if (!bgMusic) return Promise.resolve(false);
     bgMusic.muted = false;
+    // If <audio autoplay> already started playback, just ensure volume fades smoothly up!
+    if (!bgMusic.paused) {
+      if (bgMusic.volume < TARGET_VOL) fadeVolume(TARGET_VOL, 700);
+      updateAudioLabel();
+      return Promise.resolve(true);
+    }
     bgMusic.volume = 0;
     return bgMusic.play().then(() => {
       fadeVolume(TARGET_VOL, 900);
@@ -709,23 +715,24 @@
   }
 
   if (bgMusic && audioToggle) {
-    bgMusic.volume = 0;
+    // Only initialize volume to 0 if playback hasn't already started via HTML autoplay!
+    if (bgMusic.paused) bgMusic.volume = 0;
 
     // Disarm gesture unlock once active or explicitly muted
     const GESTURE_EVENTS = ['pointerdown', 'pointerup', 'click', 'keydown', 'touchstart'];
+    const removeGestureHooks = () => {
+      GESTURE_EVENTS.forEach(ev => window.removeEventListener(ev, onFirstGesture));
+    };
     const onFirstGesture = (e) => {
       if (e.target && e.target.closest && e.target.closest('#audioToggle')) {
         removeGestureHooks();
         return;
       }
-      if (!userMuted && bgMusic.paused) {
+      if (!userMuted) {
         startMusic().then(ok => { if (ok) removeGestureHooks(); });
       } else {
         removeGestureHooks();
       }
-    };
-    const removeGestureHooks = () => {
-      GESTURE_EVENTS.forEach(ev => window.removeEventListener(ev, onFirstGesture));
     };
 
     audioToggle.addEventListener('click', () => {
@@ -743,7 +750,7 @@
 
     if (!userMuted) {
       const attemptAutoStart = () => {
-        if (userMuted || !bgMusic.paused) return;
+        if (userMuted) return;
         startMusic().then(ok => {
           if (ok) removeGestureHooks();
         });
@@ -751,6 +758,11 @@
       GESTURE_EVENTS.forEach(ev => window.addEventListener(ev, onFirstGesture, { passive: true }));
       attemptAutoStart();
       window.addEventListener('load', attemptAutoStart, { once: true });
+      bgMusic.addEventListener('playing', () => {
+        if (!userMuted && bgMusic.volume < TARGET_VOL) fadeVolume(TARGET_VOL, 700);
+        updateAudioLabel();
+        removeGestureHooks();
+      });
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && !userMuted && bgMusic.paused) attemptAutoStart();
       });

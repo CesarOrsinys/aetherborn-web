@@ -11,7 +11,10 @@
   <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="assets/img/favicon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 
 <body>
@@ -36,12 +39,13 @@
       <div class="preloader-sub" data-i18n="preloader_sub">Despertando las aguas de Élida</div>
       <div class="gate-divider" aria-hidden="true"><span></span>◆<span></span></div>
       <button type="button" id="gateEnter" class="btn-forged primary gate-enter-btn" data-magnet>
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
           <path d="M11 5L6 9H2v6h4l5 4V5z"/>
           <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
           <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
         </svg>
         <span data-i18n="gate_enter">Entrar a Élida</span>
+        <span class="btn-arrow" aria-hidden="true">→</span>
       </button>
       <p class="gate-hint" data-i18n="gate_sound_hint">Experiencia recomendada con sonido</p>
       <button type="button" id="gateMute" class="gate-silent-btn" data-i18n="gate_enter_silent">Entrar en silencio</button>
@@ -97,8 +101,11 @@
 
       <div class="hero-content">
         <div class="eyebrow-pill reveal-hero">
-          <span class="pulse-dot"></span>
+          <span class="meander-cap left" aria-hidden="true"></span>
+          <span class="eyebrow-diamond" aria-hidden="true"></span>
           <span data-i18n="hero_eyebrow">BETA CERRADA · UNREAL ENGINE 5.8</span>
+          <span class="eyebrow-diamond" aria-hidden="true"></span>
+          <span class="meander-cap right" aria-hidden="true"></span>
         </div>
 
         <h1 class="hero-title reveal-hero" aria-label="AETHERBORN">
@@ -117,12 +124,14 @@
         <div class="hero-actions reveal-hero">
           <a href="#beta" class="btn-forged primary" data-magnet>
             <span data-i18n="hero_cta_primary">Solicitar acceso a la Beta</span>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
+            <span class="btn-arrow" aria-hidden="true">→</span>
           </a>
           <a href="#world" class="btn-forged ghost" data-magnet>
+            <span class="spear-line" aria-hidden="true"></span>
+            <span class="spear-accent" aria-hidden="true"></span>
             <span data-i18n="hero_cta_secondary">Explorar el mundo</span>
+            <span class="spear-accent" aria-hidden="true"></span>
+            <span class="spear-line" aria-hidden="true"></span>
           </a>
         </div>
 
@@ -174,14 +183,18 @@
         <button type="button" class="lore-tab" data-lore="beyond" data-i18n="world_tab_beyond">Gestas y Bestias</button>
       </div>
 
-      <div class="lore-stage reveal">
+      <div class="lore-stage aether-panel reveal">
         <div class="lore-art">
           <img id="loreImg" src="assets/img/combat_storm.jpg" alt="Aetherborn Lore"
             onerror="this.src='assets/img/mount_elida.jpg'" />
           <div class="lore-art-vignette"></div>
         </div>
         <div class="lore-copy">
-          <span id="loreTag" class="lore-chapter-tag" data-i18n="lore_veil_tag">Canto I · El Decimosexto Invierno</span>
+          <div class="panel-header">
+            <span class="panel-diamond" aria-hidden="true">◆</span>
+            <span id="loreTag" class="lore-chapter-tag" data-i18n="lore_veil_tag">Canto I · El Decimosexto Invierno</span>
+            <span class="panel-meander-line" aria-hidden="true"></span>
+          </div>
           <h3 id="loreTitle" class="lore-chapter-title" data-i18n="lore_veil_title">El verso en la vigilia</h3>
           <p id="loreBody" class="lore-chapter-body" data-i18n="lore_veil_body"></p>
           <div class="lore-ornament" aria-hidden="true"><span></span>◆<span></span></div>
@@ -200,7 +213,7 @@
 
       <div id="lineageSelector" class="lineage-selector reveal" role="tablist"></div>
 
-      <div class="lineage-showcase reveal" id="lineageShowcase">
+      <div class="lineage-showcase aether-panel reveal" id="lineageShowcase">
         <div class="lin-info">
           <div class="lin-header">
             <div class="lin-crest-halo" id="linCrest"></div>
@@ -212,17 +225,21 @@
           </div>
           <p id="linLore" class="lin-lore"></p>
 
+          <div class="panel-header lin-ledger-head">
+            <span class="panel-eyebrow" data-i18n="lin_ledger_title">Compendio del Linaje</span>
+            <span class="panel-meander-line" aria-hidden="true"></span>
+          </div>
           <div class="lin-bars">
-            <div class="lin-bar-row"><span data-i18n="lin_attr_power">Poder</span>
+            <div class="lin-bar-row"><span class="stat-num" aria-hidden="true">Ι</span><span class="stat-lbl" data-i18n="lin_attr_power">Poder</span>
               <div class="lin-meter"><i id="barPower"></i></div><b id="valPower"></b>
             </div>
-            <div class="lin-bar-row"><span data-i18n="lin_attr_defense">Defensa</span>
+            <div class="lin-bar-row"><span class="stat-num" aria-hidden="true">ΙΙ</span><span class="stat-lbl" data-i18n="lin_attr_defense">Defensa</span>
               <div class="lin-meter"><i id="barDefense"></i></div><b id="valDefense"></b>
             </div>
-            <div class="lin-bar-row"><span data-i18n="lin_attr_mobility">Movilidad</span>
+            <div class="lin-bar-row"><span class="stat-num" aria-hidden="true">ΙΙΙ</span><span class="stat-lbl" data-i18n="lin_attr_mobility">Movilidad</span>
               <div class="lin-meter"><i id="barMobility"></i></div><b id="valMobility"></b>
             </div>
-            <div class="lin-bar-row"><span data-i18n="lin_attr_control">Control</span>
+            <div class="lin-bar-row"><span class="stat-num" aria-hidden="true">ΙV</span><span class="stat-lbl" data-i18n="lin_attr_control">Control</span>
               <div class="lin-meter"><i id="barControl"></i></div><b id="valControl"></b>
             </div>
           </div>
@@ -250,34 +267,43 @@
       </div>
 
       <div class="systems-grid">
-        <article class="tilt-card reveal" data-tilt>
+        <article class="tilt-card aether-panel reveal" data-tilt>
           <div class="card-spotlight"></div>
           <div class="sys-img-wrap"><img src="assets/img/combat_storm.jpg" alt="Combat"
               onerror="this.src='assets/img/mount_elida.jpg'" /></div>
           <div class="sys-body">
-            <span class="sys-tag" data-i18n="sys_card1_tag">Combate activo</span>
+            <div class="panel-header sys-head">
+              <span class="sys-tag" data-i18n="sys_card1_tag">Combate activo</span>
+              <span class="panel-meander-line" aria-hidden="true"></span>
+            </div>
             <h3 data-i18n="sys_card1_title">Habilidades elementales reales</h3>
             <p data-i18n="sys_card1_desc"></p>
           </div>
         </article>
 
-        <article class="tilt-card reveal" data-tilt>
+        <article class="tilt-card aether-panel reveal" data-tilt>
           <div class="card-spotlight"></div>
           <div class="sys-img-wrap"><img src="assets/img/beta_portal.jpg" alt="Constellation"
               onerror="this.src='assets/img/mount_elida.jpg'" /></div>
           <div class="sys-body">
-            <span class="sys-tag" data-i18n="sys_card2_tag">Constelación de 30 niveles</span>
+            <div class="panel-header sys-head">
+              <span class="sys-tag" data-i18n="sys_card2_tag">Constelación de 30 niveles</span>
+              <span class="panel-meander-line" aria-hidden="true"></span>
+            </div>
             <h3 data-i18n="sys_card2_title">Árbol procedural entrelazado</h3>
             <p data-i18n="sys_card2_desc"></p>
           </div>
         </article>
 
-        <article class="tilt-card reveal" data-tilt>
+        <article class="tilt-card aether-panel reveal" data-tilt>
           <div class="card-spotlight"></div>
           <div class="sys-img-wrap"><img src="assets/img/bestiary_labyrinth.jpg" alt="Stats"
               onerror="this.src='assets/img/mythic_ruins.jpg'" /></div>
           <div class="sys-body">
-            <span class="sys-tag" data-i18n="sys_card3_tag">Equilibrio real</span>
+            <div class="panel-header sys-head">
+              <span class="sys-tag" data-i18n="sys_card3_tag">Equilibrio real</span>
+              <span class="panel-meander-line" aria-hidden="true"></span>
+            </div>
             <h3 data-i18n="sys_card3_title">Stats, armadura y resistencias</h3>
             <p data-i18n="sys_card3_desc"></p>
           </div>
@@ -303,19 +329,24 @@
         <div class="beta-bg-overlay"></div>
       </div>
 
-      <div class="beta-card beta-sealed reveal">
+      <div class="beta-card aether-panel panel-oracle beta-sealed reveal">
         <div class="beta-seal-emblem" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="60" height="60" fill="none">
-            <path d="M32 4 L60 32 L32 60 L4 32 Z" stroke="#eab95c" stroke-width="1.5" stroke-opacity="0.75" />
-            <path d="M32 13 L51 32 L32 51 L13 32 Z" stroke="#fde8b2" stroke-width="1" stroke-opacity="0.45" />
-            <rect x="24" y="30" width="16" height="12" rx="2" stroke="#fde8b2" stroke-width="1.6"
-              fill="rgba(234,185,92,0.12)" />
-            <path d="M27 30 v-4 a5 5 0 0 1 10 0 v4" stroke="#fde8b2" stroke-width="1.6" />
-            <circle cx="32" cy="36" r="1.6" fill="#fde8b2" />
+          <svg viewBox="0 0 64 64" width="56" height="56" fill="none">
+            <path d="M32 4 L60 32 L32 60 L4 32 Z" stroke="#eab95c" stroke-width="1.3" stroke-opacity="0.78" />
+            <path d="M32 12 L52 32 L32 52 L12 32 Z" stroke="#fde8b2" stroke-width="0.9" stroke-opacity="0.38" />
+            <rect x="24" y="30" width="16" height="12" stroke="#fde8b2" stroke-width="1.5"
+              fill="rgba(234,185,92,0.1)" />
+            <path d="M27 30 v-4 a5 5 0 0 1 10 0 v4" stroke="#fde8b2" stroke-width="1.5" />
+            <circle cx="32" cy="36" r="1.5" fill="#fde8b2" />
           </svg>
         </div>
 
-        <span class="section-eyebrow" data-i18n="beta_eyebrow">BETA CERRADA · UMBRAL SELLADO</span>
+        <div class="panel-header beta-head">
+          <span class="meander-cap left" aria-hidden="true"></span>
+          <span class="section-eyebrow" data-i18n="beta_eyebrow">BETA CERRADA · UMBRAL SELLADO</span>
+          <i class="oracle-dot" aria-hidden="true"></i>
+          <span class="meander-cap right" aria-hidden="true"></span>
+        </div>
         <h2 class="beta-title" data-i18n="beta_title">El umbral aún permanece sellado</h2>
         <p class="beta-sub beta-sealed-prose" data-i18n="beta_sealed_msg">Las estrellas no han señalado todavía el
           decimosexto invierno. Tu ascendencia duerme en silencio bajo el velo, y los ríos de Élida aún no permiten el
@@ -325,8 +356,8 @@
         <div class="beta-seal-divider" aria-hidden="true"><span></span>◆<span></span></div>
 
         <button type="button" class="btn-forged wide beta-locked-btn" disabled aria-disabled="true">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9">
-            <rect x="5" y="11" width="14" height="9" rx="2" />
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7">
+            <rect x="5" y="11" width="14" height="9" />
             <path d="M8 11V8a4 4 0 0 1 8 0v3" />
           </svg>
           <span data-i18n="beta_locked_btn">El despertar aún no ha comenzado</span>

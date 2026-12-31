@@ -17,6 +17,7 @@ window.AETHER_I18N = {
     nav_gallery: "Archivo",
     nav_faq: "Oráculo",
     nav_beta_cta: "Acceso Beta",
+    lin_ledger_title: "Compendio del Linaje",
     audio_play: "Activar música",
     audio_mute: "Silenciar música",
 
@@ -143,6 +144,7 @@ window.AETHER_I18N = {
     nav_gallery: "Archive",
     nav_faq: "Oracle",
     nav_beta_cta: "Beta Access",
+    lin_ledger_title: "Lineage Compendium",
     audio_play: "Play music",
     audio_mute: "Mute music",
 
@@ -269,6 +271,7 @@ window.AETHER_I18N = {
     nav_gallery: "Arquivo",
     nav_faq: "Oráculo",
     nav_beta_cta: "Acesso Beta",
+    lin_ledger_title: "Compêndio da Linhagem",
     audio_play: "Ativar música",
     audio_mute: "Silenciar música",
 

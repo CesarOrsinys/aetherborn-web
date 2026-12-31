@@ -53,8 +53,8 @@
     document.body.classList.add('loaded');
     const gv = document.getElementById('gateVideo');
     const hv = document.getElementById('heroVideo');
-    if (gv) setTimeout(() => { try { gv.pause(); } catch {} }, 800);
-    if (hv && hv.paused) hv.play().catch(() => {});
+    if (gv) setTimeout(() => { try { gv.pause(); } catch { } }, 800);
+    if (hv && hv.paused) hv.play().catch(() => { });
     if (typeof window.__aetherEnterAudio === 'function') {
       window.__aetherEnterAudio(withSound);
     }
@@ -313,12 +313,12 @@
 
   // ── 7) Interactive World & Lore Showcase (Original Élide / Eleos / Ekecheiria Mythos) ──
   const LORE_CHAPTERS = {
-    veil:       { img: 'assets/img/combat_storm.jpg',       tag: 'lore_veil_tag',       title: 'lore_veil_title',       body: 'lore_veil_body' },
-    elis:       { img: 'assets/img/mount_elida.jpg',        tag: 'lore_elis_tag',       title: 'lore_elis_title',       body: 'lore_elis_body' },
-    ekecheiria: { img: 'assets/img/beta_portal.jpg',        tag: 'lore_ekecheiria_tag', title: 'lore_ekecheiria_title', body: 'lore_ekecheiria_body' },
-    eleos:      { img: 'assets/img/quiron_sanctuary.jpg',   tag: 'lore_eleos_tag',      title: 'lore_eleos_title',      body: 'lore_eleos_body' },
-    pisa:       { img: 'assets/img/fallen_ones.jpg',        tag: 'lore_pisa_tag',       title: 'lore_pisa_title',       body: 'lore_pisa_body' },
-    beyond:     { img: 'assets/img/bestiary_labyrinth.jpg', tag: 'lore_beyond_tag',     title: 'lore_beyond_title',     body: 'lore_beyond_body' }
+    veil: { img: 'assets/img/combat_storm.jpg', tag: 'lore_veil_tag', title: 'lore_veil_title', body: 'lore_veil_body' },
+    elis: { img: 'assets/img/mount_elida.jpg', tag: 'lore_elis_tag', title: 'lore_elis_title', body: 'lore_elis_body' },
+    ekecheiria: { img: 'assets/img/beta_portal.jpg', tag: 'lore_ekecheiria_tag', title: 'lore_ekecheiria_title', body: 'lore_ekecheiria_body' },
+    eleos: { img: 'assets/img/quiron_sanctuary.jpg', tag: 'lore_eleos_tag', title: 'lore_eleos_title', body: 'lore_eleos_body' },
+    pisa: { img: 'assets/img/fallen_ones.jpg', tag: 'lore_pisa_tag', title: 'lore_pisa_title', body: 'lore_pisa_body' },
+    beyond: { img: 'assets/img/bestiary_labyrinth.jpg', tag: 'lore_beyond_tag', title: 'lore_beyond_title', body: 'lore_beyond_body' }
   };
 
   function renderLore(key, fade = true) {
@@ -395,9 +395,9 @@
     { x: 482, y: 195, r: 10, major: true }, { x: 526, y: 195, r: 11, core: true }
   ];
   const MINI_EDGES = [
-    [0,1],[0,2],[0,3], [1,4],[2,4],[1,5],[2,5],[3,5],[2,6],[3,6],
-    [4,7],[5,7],[5,8],[6,8], [7,9],[7,10],[8,10],[8,11],
-    [9,12],[10,12],[10,13],[11,13], [12,14],[13,14],[10,14],[14,15]
+    [0, 1], [0, 2], [0, 3], [1, 4], [2, 4], [1, 5], [2, 5], [3, 5], [2, 6], [3, 6],
+    [4, 7], [5, 7], [5, 8], [6, 8], [7, 9], [7, 10], [8, 10], [8, 11],
+    [9, 12], [10, 12], [10, 13], [11, 13], [12, 14], [13, 14], [10, 14], [14, 15]
   ];
 
   function drawMiniTree(now) {
@@ -431,8 +431,8 @@
       if (i % 2 === 0) {
         const u = (sec * 0.48 + i * 0.17) % 1;
         const v = 1 - u;
-        const px = v*v*v*a.x + 3*v*v*u*cx1 + 3*v*u*u*cx2 + u*u*u*b.x;
-        const py = v*v*v*a.y + 3*v*v*u*cy1 + 3*v*u*u*cy2 + u*u*u*b.y;
+        const px = v * v * v * a.x + 3 * v * v * u * cx1 + 3 * v * u * u * cx2 + u * u * u * b.x;
+        const py = v * v * v * a.y + 3 * v * v * u * cy1 + 3 * v * u * u * cy2 + u * u * u * b.y;
         mCtx.fillStyle = '#fff8dc';
         mCtx.shadowColor = L.accent; mCtx.shadowBlur = 10;
         mCtx.beginPath(); mCtx.arc(px, py, 2.3, 0, Math.PI * 2); mCtx.fill();
@@ -542,7 +542,7 @@
 
   // ── 11) Beta Registration Flow + Collaborator Forge Drawer + Forged Herald Ticket ──
   // Plug a Formspree / Google Apps Script / Worker POST URL here to receive live submissions:
-  const BETA_ENDPOINT = '';
+  const BETA_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxURoXeZTCCw8q47SrMy7ZSOsG45P3_fnhNwhqWTepFWQ4Qbm6w3ySu-Qq8CTmcAfJr/exec';
 
   function populateBetaLineages() {
     const sel = document.getElementById('betaLineage');
@@ -651,7 +651,7 @@
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(entry)
-      }).catch(() => {});
+      }).catch(() => { });
     }
 
     document.getElementById('ticketCode').textContent = code;
@@ -735,7 +735,7 @@
       waveBusy = true;
 
       const stepDelay = rate === 'hero' ? 125 : 155; // Smooth left-to-right cadence matching video
-      const holdMs    = rate === 'hero' ? 210 : 190;
+      const holdMs = rate === 'hero' ? 210 : 190;
 
       spans.forEach((span, i) => {
         const pool = WAVE_RUNES[i % WAVE_RUNES.length];

@@ -340,7 +340,7 @@
         <div class="beta-bg-overlay"></div>
       </div>
 
-      <!-- ══ ESTADO ACTUAL: UMBRAL SELLADO (Beta cerrada al público) ══ -->
+      <!-- ══ ESTADO ALTERNATIVO: UMBRAL SELLADO
       <div class="beta-card aether-panel panel-oracle beta-sealed reveal">
         <div class="beta-seal-emblem" aria-hidden="true">
           <svg viewBox="0 0 64 64" width="56" height="56" fill="none">
@@ -377,8 +377,9 @@
 
         <p class="beta-note beta-sealed-whisper" data-i18n="beta_note">Ninguna sangre puede despertar antes de tiempo.</p>
       </div>
+      -->
 
-      <!-- ══ FORMULARIO DE REGISTRO BETA + FORJA DE ARTESANOS (DESCOMENTAR CUANDO BETA_ENDPOINT ESTÉ ACTIVO) ══
+      <!-- ══ FORMULARIO DE REGISTRO BETA + FORJA DE ARTESANOS ══ -->
       <div class="beta-card aether-panel panel-oracle reveal">
         <div class="panel-header beta-head">
           <span class="meander-cap left" aria-hidden="true"></span>
@@ -387,10 +388,12 @@
           <span class="meander-cap right" aria-hidden="true"></span>
         </div>
         <h2 class="beta-title" data-i18n="beta_open_title">Inscribe tu nombre en el bronce</h2>
-        <p class="beta-sub" data-i18n="beta_open_sub">Reclama tu salvo-conducto para las pruebas de Élida. Escoge tu estirpe y el rol con el que pondrás a prueba el Olimpo.</p>
+        <p class="beta-sub" data-i18n="beta_open_sub">Reclama tu salvo-conducto para las pruebas de Élida. Escoge tu
+          estirpe y el rol con el que pondrás a prueba el Olimpo.</p>
 
         <form id="betaForm" class="beta-form" novalidate>
-          <input type="text" id="betaHoneypot" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0;" aria-hidden="true" />
+          <input type="text" id="betaHoneypot" name="website" tabindex="-1" autocomplete="off"
+            style="position:absolute;left:-9999px;opacity:0;" aria-hidden="true" />
           <div class="field-row">
             <div class="field-group">
               <label for="betaName" data-i18n="beta_name_label">Nombre o apodo</label>
@@ -449,21 +452,24 @@
               <div class="field-group">
                 <label for="collabRole" data-i18n="beta_collab_role_label">Disciplina en la forja</label>
                 <select id="collabRole" name="collabRole">
-                  <option value="unreal" data-i18n="beta_crole_ue">Arquitecto de Unreal (C++ / Blueprints / Red)</option>
+                  <option value="unreal" data-i18n="beta_crole_ue">Arquitecto de Unreal (C++ / Blueprints / Red)
+                  </option>
                   <option value="vfx" data-i18n="beta_crole_vfx">Maestro de VFX (Niagara / Shaders)</option>
                   <option value="3d" data-i18n="beta_crole_3d">Escultor de Formas (3D / Personajes / Criaturas)</option>
                   <option value="anim" data-i18n="beta_crole_anim">Herrero del Movimiento (Animación / Rigging)</option>
                   <option value="env" data-i18n="beta_crole_env">Constructor de Élida (Entornos / Iluminación)</option>
                   <option value="ui" data-i18n="beta_crole_ui">Orfebre de Interfaces (UI / UX / Concept Art)</option>
-                  <option value="audio" data-i18n="beta_crole_audio">Bardo del Olimpo (Música / SFX / MetaSounds)</option>
-                  <option value="design" data-i18n="beta_crole_design">Cronista y Diseñador (Lore / Sistemas / Balance)</option>
+                  <option value="audio" data-i18n="beta_crole_audio">Bardo del Olimpo (Música / SFX / MetaSounds)
+                  </option>
+                  <option value="design" data-i18n="beta_crole_design">Cronista y Diseñador (Lore / Sistemas / Balance)
+                  </option>
                 </select>
               </div>
 
               <div class="field-group">
                 <label for="collabPortfolio" data-i18n="beta_collab_url_label">URL de tu portafolio</label>
-                <input id="collabPortfolio" name="portfolioUrl" type="url"
-                  data-i18n-placeholder="beta_collab_url_ph" placeholder="https://artstation.com/tu-nombre" />
+                <input id="collabPortfolio" name="portfolioUrl" type="url" data-i18n-placeholder="beta_collab_url_ph"
+                  placeholder="https://artstation.com/tu-nombre" />
               </div>
 
               <div class="field-group">
@@ -485,7 +491,6 @@
 
         <p class="beta-note" data-i18n="beta_open_note">Tus datos solo son visibles para el equipo de AETHERBORN.</p>
       </div>
-      -->
     </section>
 
     <!-- ══════════════ FAQ ══════════════ -->
@@ -570,7 +575,8 @@
           <div><span data-i18n="beta_modal_id">Sello del Heraldo</span><b id="ticketCode">ELIDA-0000</b></div>
           <div><span data-i18n="beta_modal_lineage">Estirpe jurada</span><b id="ticketLineage">Poseidón</b></div>
           <div class="ticket-span2"><span data-i18n="beta_modal_role">Rol de prueba</span><b id="ticketRole">—</b></div>
-          <div id="ticketCollabRow" class="ticket-span2" hidden><span data-i18n="beta_modal_collab">Disciplina de forja</span><b id="ticketCollab">—</b></div>
+          <div id="ticketCollabRow" class="ticket-span2" hidden><span data-i18n="beta_modal_collab">Disciplina de
+              forja</span><b id="ticketCollab">—</b></div>
         </div>
         <button type="button" id="ticketClose" class="btn-forged primary" data-i18n="beta_modal_close">Volver al
           santuario</button>
@@ -582,7 +588,7 @@
 
   <script src="i18n.js?v=4"></script>
   <script src="data/lineages.js"></script>
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=11"></script>
 </body>
 
 </html>

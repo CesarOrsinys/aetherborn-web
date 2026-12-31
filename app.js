@@ -1,0 +1,654 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// AETHERBORN · AAA Closed Beta Interactive Engine (Vanilla ES6, Zero Deps)
+// ─────────────────────────────────────────────────────────────────────────────
+
+(() => {
+  const I18N = window.AETHER_I18N;
+  const LINEAGES = window.AETHER_LINEAGES;
+  const CRESTS = window.AETHER_CRESTS;
+
+  let currentLang = localStorage.getItem('aetherborn_lang') || 'es';
+  if (!I18N[currentLang]) currentLang = 'es';
+  let activeLore = 'veil';
+  let activeLineageId = 'poseidon';
+  let lbIndex = 0;
+
+  const t = (key) => (I18N[currentLang] && I18N[currentLang][key]) || I18N.es[key] || key;
+
+  // ── 1) Preloader Curtain (snappy 260ms fade-in reveal) ──
+  const dismissPreloader = () => {
+    document.getElementById('preloader').classList.add('done');
+    document.body.classList.add('loaded');
+  };
+  window.addEventListener('load', () => setTimeout(dismissPreloader, 260));
+  setTimeout(dismissPreloader, 900);
+
+  // ── 2) i18n Engine (ES / EN / PT) ──
+  function applyLang(lang) {
+    if (!I18N[lang]) return;
+    currentLang = lang;
+    localStorage.setItem('aetherborn_lang', lang);
+    document.documentElement.lang = lang;
+    document.title = t('meta_title');
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const k = el.getAttribute('data-i18n');
+      el.textContent = t(k);
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder')));
+    });
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.lang === lang);
+    });
+
+    renderLore(activeLore, false);
+    renderLineageDetail(activeLineageId);
+    renderGallery();
+    populateBetaLineages();
+  }
+
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => applyLang(btn.dataset.lang));
+  });
+
+  // ── 3) Sticky Header + Scroll Progress + Active Nav Highlight ──
+  const header = document.getElementById('siteHeader');
+  const scrollBar = document.getElementById('scrollBar');
+  const navLinks = [...document.querySelectorAll('.main-nav a')];
+  const sections = navLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+
+  function onScroll() {
+    const sy = window.scrollY;
+    header.classList.toggle('scrolled', sy > 48);
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    scrollBar.style.width = `${Math.min(100, (sy / maxScroll) * 100)}%`;
+
+    let current = '';
+    for (const sec of sections) {
+      if (sy >= sec.offsetTop - 220) current = sec.id;
+    }
+    navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === `#${current}`));
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Mobile nav
+  const menuToggle = document.getElementById('menuToggle');
+  const mainNav = document.querySelector('.main-nav');
+  menuToggle.addEventListener('click', () => {
+    const open = mainNav.classList.toggle('open');
+    menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  navLinks.forEach(a => a.addEventListener('click', () => mainNav.classList.remove('open')));
+
+  // ── 4) Custom Cinematic Cursor & Magnetic Buttons ──
+  const cRing = document.getElementById('cursorRing');
+  const cDot = document.getElementById('cursorDot');
+  let mx = window.innerWidth / 2, my = window.innerHeight / 2;
+  let rx = mx, ry = my;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  if (finePointer) {
+    window.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cRing.style.opacity = '1'; cDot.style.opacity = '1';
+      cDot.style.left = `${mx}px`; cDot.style.top = `${my}px`;
+    }, { passive: true });
+
+    const interactSel = 'a, button, input, select, .gal-item';
+    document.addEventListener('mouseover', e => {
+      if (e.target.closest(interactSel)) cRing.classList.add('active');
+    });
+    document.addEventListener('mouseout', e => {
+      if (e.target.closest(interactSel)) cRing.classList.remove('active');
+    });
+
+    (function followCursor() {
+      rx += (mx - rx) * 0.16;
+      ry += (my - ry) * 0.16;
+      cRing.style.left = `${rx}px`;
+      cRing.style.top = `${ry}px`;
+      requestAnimationFrame(followCursor);
+    })();
+
+    // Magnetic hover pull on primary CTAs
+    document.querySelectorAll('[data-magnet]').forEach(el => {
+      el.addEventListener('mousemove', e => {
+        const r = el.getBoundingClientRect();
+        const dx = (e.clientX - (r.left + r.width / 2)) * 0.18;
+        const dy = (e.clientY - (r.top + r.height / 2)) * 0.22;
+        el.style.transform = `translate(${dx}px, ${dy}px)`;
+      });
+      el.addEventListener('mouseleave', () => { el.style.transform = ''; });
+    });
+  }
+
+  // ── 5) Hero Parallax + Live Storm / Ember / Cursor-Arc Canvas ──
+  const heroMedia = document.getElementById('heroMedia');
+  const heroCanvas = document.getElementById('heroCanvas');
+  const hCtx = heroCanvas.getContext('2d');
+  let hW = 1280, hH = 720;
+  let mouseNormX = 0.5, mouseNormY = 0.5;
+  let heroFlash = 0;
+
+  function resizeHero() {
+    hW = heroCanvas.width = heroCanvas.offsetWidth || window.innerWidth;
+    hH = heroCanvas.height = heroCanvas.offsetHeight || window.innerHeight;
+  }
+  resizeHero();
+  window.addEventListener('resize', resizeHero);
+
+  window.addEventListener('mousemove', e => {
+    mouseNormX = e.clientX / window.innerWidth;
+    mouseNormY = e.clientY / window.innerHeight;
+    if (window.scrollY < window.innerHeight) {
+      const tx = (0.5 - mouseNormX) * 26;
+      const ty = (0.5 - mouseNormY) * 18;
+      heroMedia.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+    }
+  }, { passive: true });
+
+  const stormEmbers = Array.from({ length: 78 }, () => ({
+    x: Math.random(), y: Math.random(),
+    r: 1 + Math.random() * 2.4,
+    vx: (Math.random() - 0.5) * 0.018,
+    vy: -0.02 - Math.random() * 0.045,
+    phase: Math.random() * Math.PI * 2,
+    gold: Math.random() > 0.38
+  }));
+  const rainDrops = Array.from({ length: 65 }, () => ({
+    x: Math.random(), y: Math.random(),
+    sp: 0.55 + Math.random() * 0.65,
+    len: 18 + Math.random() * 28
+  }));
+
+  let lastHeroT = performance.now();
+  function drawHeroFX(now) {
+    const dt = Math.min(0.05, (now - lastHeroT) / 1000);
+    lastHeroT = now;
+    const sec = now * 0.001;
+
+    if (window.scrollY < window.innerHeight * 1.15) {
+      hCtx.clearRect(0, 0, hW, hH);
+
+      // Subtle atmospheric rain streaks
+      hCtx.strokeStyle = 'rgba(180, 215, 255, 0.14)';
+      hCtx.lineWidth = 1;
+      hCtx.beginPath();
+      for (const r of rainDrops) {
+        r.x -= dt * 0.06;
+        r.y += dt * r.sp;
+        if (r.y > 1.05) { r.y = -0.05; r.x = Math.random() * 1.15; }
+        if (r.x < -0.05) r.x = 1.05;
+        const px = r.x * hW, py = r.y * hH;
+        hCtx.moveTo(px, py);
+        hCtx.lineTo(px - 6, py + r.len);
+      }
+      hCtx.stroke();
+
+      // Occasional distant storm lightning shimmer
+      if (Math.random() < 0.004 && heroFlash <= 0) heroFlash = 0.22;
+      if (heroFlash > 0) {
+        hCtx.fillStyle = `rgba(180, 225, 255, ${heroFlash})`;
+        hCtx.fillRect(0, 0, hW, hH);
+        heroFlash -= dt * 0.9;
+      }
+
+      // Soft interactive cyan/gold ether glow following cursor over hero
+      const gx = mouseNormX * hW, gy = mouseNormY * hH;
+      const gr = hCtx.createRadialGradient(gx, gy, 0, gx, gy, 240);
+      gr.addColorStop(0, 'rgba(34, 211, 238, 0.09)');
+      gr.addColorStop(0.5, 'rgba(234, 185, 92, 0.04)');
+      gr.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      hCtx.fillStyle = gr;
+      hCtx.fillRect(gx - 240, gy - 240, 480, 480);
+
+      // Rising golden embers & azure sparks
+      for (const p of stormEmbers) {
+        p.x += (p.vx + Math.sin(sec * 0.9 + p.phase) * 0.008) * dt;
+        p.y += p.vy * dt;
+        if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); }
+        if (p.x < -0.02) p.x = 1.02;
+        if (p.x > 1.02) p.x = -0.02;
+        const a = 0.25 + 0.5 * (0.5 + 0.5 * Math.sin(sec * 2.4 + p.phase));
+        hCtx.fillStyle = p.gold ? `rgba(253, 224, 142, ${a})` : `rgba(103, 232, 249, ${a})`;
+        hCtx.beginPath();
+        hCtx.arc(p.x * hW, p.y * hH, p.r, 0, Math.PI * 2);
+        hCtx.fill();
+      }
+    }
+    requestAnimationFrame(drawHeroFX);
+  }
+  requestAnimationFrame(drawHeroFX);
+
+  // ── 6) Scroll Reveal Observer + Animated Metric Counters ──
+  const revObs = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        revObs.unobserve(e.target);
+      }
+    }
+  }, { threshold: 0.14 });
+  document.querySelectorAll('.reveal').forEach(el => revObs.observe(el));
+
+  const cntObs = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      const el = e.target;
+      const target = Number(el.dataset.count || 0);
+      const dur = 1200;
+      const start = performance.now();
+      (function step(now) {
+        const p = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(target * eased);
+        if (p < 1) requestAnimationFrame(step);
+      })(start);
+      cntObs.unobserve(el);
+    }
+  }, { threshold: 0.4 });
+  document.querySelectorAll('[data-count]').forEach(el => cntObs.observe(el));
+
+  // ── 7) Interactive World & Lore Showcase (Original Élide / Eleos / Ekecheiria Mythos) ──
+  const LORE_CHAPTERS = {
+    veil:       { img: 'assets/img/combat_storm.jpg',       tag: 'lore_veil_tag',       title: 'lore_veil_title',       body: 'lore_veil_body' },
+    elis:       { img: 'assets/img/mount_elida.jpg',        tag: 'lore_elis_tag',       title: 'lore_elis_title',       body: 'lore_elis_body' },
+    ekecheiria: { img: 'assets/img/beta_portal.jpg',        tag: 'lore_ekecheiria_tag', title: 'lore_ekecheiria_title', body: 'lore_ekecheiria_body' },
+    eleos:      { img: 'assets/img/quiron_sanctuary.jpg',   tag: 'lore_eleos_tag',      title: 'lore_eleos_title',      body: 'lore_eleos_body' },
+    pisa:       { img: 'assets/img/fallen_ones.jpg',        tag: 'lore_pisa_tag',       title: 'lore_pisa_title',       body: 'lore_pisa_body' },
+    beyond:     { img: 'assets/img/bestiary_labyrinth.jpg', tag: 'lore_beyond_tag',     title: 'lore_beyond_title',     body: 'lore_beyond_body' }
+  };
+
+  function renderLore(key, fade = true) {
+    activeLore = key;
+    const ch = LORE_CHAPTERS[key];
+    const img = document.getElementById('loreImg');
+    const copy = document.querySelector('.lore-copy');
+    document.querySelectorAll('.lore-tab').forEach(b => b.classList.toggle('active', b.dataset.lore === key));
+
+    const apply = () => {
+      img.src = ch.img;
+      document.getElementById('loreTag').textContent = t(ch.tag);
+      document.getElementById('loreTitle').textContent = t(ch.title);
+      document.getElementById('loreBody').textContent = t(ch.body);
+      img.classList.remove('fading');
+      copy.classList.remove('fading');
+    };
+    if (!fade) { apply(); return; }
+    img.classList.add('fading');
+    copy.classList.add('fading');
+    setTimeout(apply, 190);
+  }
+  document.querySelectorAll('.lore-tab').forEach(b => b.addEventListener('click', () => renderLore(b.dataset.lore, true)));
+
+  // ── 8) 11-Lineage Pantheon Showcase + Live Mini Constellation Canvas ──
+  const linSelector = document.getElementById('lineageSelector');
+  linSelector.innerHTML = LINEAGES.map(L => `
+    <button type="button" class="lin-pill ${L.id === activeLineageId ? 'active' : ''}" data-lin="${L.id}"
+      style="--pill-color:${L.accent};--pill-glow:rgba(${L.rgb},0.42)">
+      <svg viewBox="0 0 24 24" fill="none">${CRESTS[L.id](L.accent, '#fff6dc')}</svg>
+      <span>${L.name}</span>
+    </button>
+  `).join('');
+  linSelector.querySelectorAll('.lin-pill').forEach(btn => {
+    btn.addEventListener('click', () => renderLineageDetail(btn.dataset.lin));
+  });
+
+  function renderLineageDetail(id) {
+    const L = LINEAGES.find(x => x.id === id) || LINEAGES[0];
+    activeLineageId = L.id;
+    document.documentElement.style.setProperty('--lin-accent', L.accent);
+    document.documentElement.style.setProperty('--lin-rgb', L.rgb);
+
+    linSelector.querySelectorAll('.lin-pill').forEach(b => b.classList.toggle('active', b.dataset.lin === L.id));
+    document.getElementById('linCrest').innerHTML = `<svg width="34" height="34" viewBox="0 0 24 24" fill="none">${CRESTS[L.id](L.accent, '#fff8e1')}</svg>`;
+    document.getElementById('linDomain').textContent = L.domain[currentLang] || L.domain.es;
+    document.getElementById('linName').textContent = L.name;
+    document.getElementById('linRole').textContent = L.role[currentLang] || L.role.es;
+    document.getElementById('linLore').textContent = L.lore[currentLang] || L.lore.es;
+
+    for (const [k, barId, valId] of [
+      ['power', 'barPower', 'valPower'],
+      ['defense', 'barDefense', 'valDefense'],
+      ['mobility', 'barMobility', 'valMobility'],
+      ['control', 'barControl', 'valControl']
+    ]) {
+      document.getElementById(barId).style.width = `${L.stats[k]}%`;
+      document.getElementById(valId).textContent = L.stats[k];
+    }
+    const skills = L.skills[currentLang] || L.skills.es;
+    document.getElementById('linSkills').innerHTML = skills.map(s => `<span class="skill-tag">${s}</span>`).join('');
+  }
+
+  // Animated Mini Constellation Preview Canvas
+  const mCanvas = document.getElementById('miniTreeCanvas');
+  const mCtx = mCanvas.getContext('2d');
+  const MINI_NODES = [
+    { x: 42, y: 195, r: 9, major: true },
+    { x: 108, y: 112, r: 5 }, { x: 122, y: 195, r: 5 }, { x: 108, y: 278, r: 5 },
+    { x: 185, y: 80, r: 7, major: true }, { x: 205, y: 185, r: 7, major: true }, { x: 185, y: 310, r: 7, major: true },
+    { x: 268, y: 122, r: 5 }, { x: 274, y: 268, r: 5 },
+    { x: 332, y: 78, r: 7, major: true }, { x: 344, y: 195, r: 8, major: true }, { x: 332, y: 312, r: 7, major: true },
+    { x: 418, y: 132, r: 6 }, { x: 418, y: 258, r: 6 },
+    { x: 482, y: 195, r: 10, major: true }, { x: 526, y: 195, r: 11, core: true }
+  ];
+  const MINI_EDGES = [
+    [0,1],[0,2],[0,3], [1,4],[2,4],[1,5],[2,5],[3,5],[2,6],[3,6],
+    [4,7],[5,7],[5,8],[6,8], [7,9],[7,10],[8,10],[8,11],
+    [9,12],[10,12],[10,13],[11,13], [12,14],[13,14],[10,14],[14,15]
+  ];
+
+  function drawMiniTree(now) {
+    const sec = now * 0.001;
+    const L = LINEAGES.find(x => x.id === activeLineageId) || LINEAGES[0];
+    const W = mCanvas.width, H = mCanvas.height;
+    mCtx.clearRect(0, 0, W, H);
+
+    // Subtle astrolabe arcs
+    mCtx.strokeStyle = 'rgba(234, 185, 92, 0.1)';
+    mCtx.lineWidth = 1;
+    for (const r of [140, 260, 390]) {
+      mCtx.beginPath();
+      mCtx.arc(42, 195, r, -0.7, 0.7);
+      mCtx.stroke();
+    }
+
+    // Curved tendrils + animated comets
+    MINI_EDGES.forEach(([aIdx, bIdx], i) => {
+      const a = MINI_NODES[aIdx], b = MINI_NODES[bIdx];
+      const cx1 = a.x + (b.x - a.x) * 0.45, cy1 = a.y + Math.sin(i * 1.7) * 14;
+      const cx2 = b.x - (b.x - a.x) * 0.45, cy2 = b.y - Math.cos(i * 1.7) * 12;
+      mCtx.strokeStyle = `rgba(${L.rgb}, 0.25)`;
+      mCtx.lineWidth = 5;
+      mCtx.beginPath(); mCtx.moveTo(a.x, a.y); mCtx.bezierCurveTo(cx1, cy1, cx2, cy2, b.x, b.y); mCtx.stroke();
+
+      mCtx.strokeStyle = `rgba(${L.rgb}, 0.78)`;
+      mCtx.lineWidth = 1.6;
+      mCtx.beginPath(); mCtx.moveTo(a.x, a.y); mCtx.bezierCurveTo(cx1, cy1, cx2, cy2, b.x, b.y); mCtx.stroke();
+
+      if (i % 2 === 0) {
+        const u = (sec * 0.48 + i * 0.17) % 1;
+        const v = 1 - u;
+        const px = v*v*v*a.x + 3*v*v*u*cx1 + 3*v*u*u*cx2 + u*u*u*b.x;
+        const py = v*v*v*a.y + 3*v*v*u*cy1 + 3*v*u*u*cy2 + u*u*u*b.y;
+        mCtx.fillStyle = '#fff8dc';
+        mCtx.shadowColor = L.accent; mCtx.shadowBlur = 10;
+        mCtx.beginPath(); mCtx.arc(px, py, 2.3, 0, Math.PI * 2); mCtx.fill();
+        mCtx.shadowBlur = 0;
+      }
+    });
+
+    // Sculpted nodes
+    MINI_NODES.forEach((n, idx) => {
+      const pulse = 1 + 0.12 * Math.sin(sec * 2.5 + idx * 0.6);
+      if (n.major || n.core) {
+        mCtx.strokeStyle = `rgba(${L.rgb}, 0.45)`;
+        mCtx.lineWidth = 1.6;
+        mCtx.beginPath(); mCtx.arc(n.x, n.y, (n.r + 5) * pulse, 0, Math.PI * 2); mCtx.stroke();
+      }
+      const g = mCtx.createRadialGradient(n.x - 2, n.y - 2, 1, n.x, n.y, n.r);
+      g.addColorStop(0, '#fff8dc');
+      g.addColorStop(0.55, n.core ? '#fb7185' : L.accent);
+      g.addColorStop(1, '#090e1a');
+      mCtx.fillStyle = g;
+      mCtx.beginPath(); mCtx.arc(n.x, n.y, n.r, 0, Math.PI * 2); mCtx.fill();
+      mCtx.strokeStyle = n.core ? '#fde68a' : '#fff';
+      mCtx.lineWidth = 1.1;
+      mCtx.stroke();
+    });
+
+    requestAnimationFrame(drawMiniTree);
+  }
+  requestAnimationFrame(drawMiniTree);
+
+  // ── 9) 3D Tilt Spotlight Cards ──
+  document.querySelectorAll('[data-tilt]').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      const rx = (0.5 - py) * 9;
+      const ry = (px - 0.5) * 11;
+      card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
+      card.style.setProperty('--mx', `${px * 100}%`);
+      card.style.setProperty('--my', `${py * 100}%`);
+    });
+    card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+  });
+
+  // ── 10) Media Gallery & Fullscreen Lightbox ──
+  const GALLERY = [
+    { src: 'assets/img/hero_elida.jpg', cap: 'gal_cap_hero' },
+    { src: 'assets/img/combat_storm.jpg', cap: 'gal_cap_combat' },
+    { src: 'assets/img/quiron_sanctuary.jpg', cap: 'gal_cap_chiron' },
+    { src: 'assets/img/bestiary_labyrinth.jpg', cap: 'gal_cap_labyrinth' },
+    { src: 'assets/img/fallen_ones.jpg', cap: 'gal_cap_fallen' },
+    { src: 'assets/img/beta_portal.jpg', cap: 'gal_cap_portal' }
+  ];
+
+  function renderGallery() {
+    const grid = document.getElementById('galleryGrid');
+    grid.innerHTML = GALLERY.map((g, i) => `
+      <button type="button" class="gal-item" data-idx="${i}">
+        <img src="${g.src}" alt="${t(g.cap)}" loading="lazy" />
+        <span class="gal-cap">${t(g.cap)}</span>
+      </button>
+    `).join('');
+    grid.querySelectorAll('.gal-item').forEach(btn => {
+      btn.addEventListener('click', () => openLightbox(Number(btn.dataset.idx)));
+    });
+  }
+
+  const lb = document.getElementById('lightbox');
+  function openLightbox(idx) {
+    lbIndex = (idx + GALLERY.length) % GALLERY.length;
+    document.getElementById('lbImg').src = GALLERY[lbIndex].src;
+    document.getElementById('lbCap').textContent = t(GALLERY[lbIndex].cap);
+    lb.classList.add('open');
+    lb.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('no-scroll');
+  }
+  function closeLightbox() {
+    lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('no-scroll');
+  }
+  document.getElementById('lbClose').addEventListener('click', closeLightbox);
+  document.getElementById('lbPrev').addEventListener('click', () => openLightbox(lbIndex - 1));
+  document.getElementById('lbNext').addEventListener('click', () => openLightbox(lbIndex + 1));
+  lb.addEventListener('click', e => { if (e.target === lb) closeLightbox(); });
+  window.addEventListener('keydown', e => {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') openLightbox(lbIndex - 1);
+    if (e.key === 'ArrowRight') openLightbox(lbIndex + 1);
+  });
+
+  // ── 11) Beta Registration Flow + Forged Herald Ticket + Ember Burst ──
+  function populateBetaLineages() {
+    const sel = document.getElementById('betaLineage');
+    const prev = sel.value || 'poseidon';
+    sel.innerHTML = LINEAGES.map(L => `<option value="${L.id}">${L.name} · ${L.domain[currentLang] || L.domain.es}</option>`).join('');
+    sel.value = prev;
+  }
+
+  const betaForm = document.getElementById('betaForm');
+  const betaError = document.getElementById('betaError');
+  const betaModal = document.getElementById('betaModal');
+
+  function fireTicketEmbers() {
+    const cv = document.getElementById('ticketCanvas');
+    const ctx = cv.getContext('2d');
+    const sparks = Array.from({ length: 42 }, (_, i) => {
+      const a = (Math.PI * 2 * i) / 42 + Math.random() * 0.2;
+      const sp = 50 + Math.random() * 160;
+      return { x: cv.width / 2, y: cv.height / 2, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 1.5 + Math.random() * 3, life: 1, col: i % 2 ? '#fde68a' : '#22d3ee' };
+    });
+    let prev = performance.now();
+    (function anim(now) {
+      const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      let alive = false;
+      for (const s of sparks) {
+        if (s.life <= 0) continue;
+        alive = true;
+        s.life -= dt * 0.9;
+        s.x += s.vx * dt; s.y += s.vy * dt;
+        s.vx *= 0.94; s.vy *= 0.94;
+        ctx.globalAlpha = Math.max(0, s.life);
+        ctx.fillStyle = s.col;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r * s.life, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      if (alive) requestAnimationFrame(anim);
+    })(prev);
+  }
+
+  betaForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const email = document.getElementById('betaEmail').value.trim().toLowerCase();
+    const lineageId = document.getElementById('betaLineage').value;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      betaError.textContent = t('beta_err_email');
+      return;
+    }
+    const saved = JSON.parse(localStorage.getItem('aetherborn_beta_list') || '[]');
+    if (saved.some(x => x.email === email)) {
+      betaError.textContent = t('beta_dup_msg');
+      return;
+    }
+    betaError.textContent = '';
+    const code = `ELIDA-${Math.floor(1000 + Math.random() * 9000)}`;
+    const linObj = LINEAGES.find(l => l.id === lineageId) || LINEAGES[0];
+    saved.push({ email, lineage: lineageId, platform: document.getElementById('betaPlatform').value, code, at: new Date().toISOString() });
+    localStorage.setItem('aetherborn_beta_list', JSON.stringify(saved));
+
+    document.getElementById('ticketCode').textContent = code;
+    document.getElementById('ticketLineage').textContent = linObj.name;
+    betaModal.classList.add('open');
+    betaModal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('no-scroll');
+    fireTicketEmbers();
+    betaForm.reset();
+  });
+
+  document.getElementById('ticketClose').addEventListener('click', () => {
+    betaModal.classList.remove('open');
+    betaModal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('no-scroll');
+  });
+  betaModal.addEventListener('click', e => { if (e.target === betaModal) document.getElementById('ticketClose').click(); });
+
+  // ── 12) FAQ Accordion ──
+  document.querySelectorAll('.faq-item').forEach(item => {
+    const q = item.querySelector('.faq-q');
+    const a = item.querySelector('.faq-a');
+    q.addEventListener('click', () => {
+      const open = item.classList.toggle('open');
+      a.style.maxHeight = open ? `${a.scrollHeight}px` : '0px';
+    });
+  });
+
+  // ── 13) Exact Left->Right Sequential Greek-Glyph Wave (recreated from gemini_generated_video_e0cb085c.mp4) ──
+  // Frame-by-frame observed sequence: A -> AΞTHERBORN -> AEΡHERBORN -> AETTTRBORN -> AETHEΒBORN -> AETHEHΞORN -> AETHERBΘΘN -> AETHERBORΩ -> AETHERBORN
+  const WAVE_RUNES = [
+    ['Λ', 'Α'],      // A
+    ['Ξ', 'Σ'],      // E
+    ['Ρ', 'Τ', 'Ψ'], // T
+    ['Τ', 'Η', 'Π'], // H
+    ['Ξ', 'Ε', 'ℇ'], // E
+    ['Β', 'Η', 'Ρ'], // R
+    ['Ξ', 'Β', 'Θ'], // B
+    ['Θ', 'Ω', 'Ο'], // O
+    ['Θ', 'Ρ', 'Η'], // R
+    ['Ω', 'Ν', 'Π'], // N
+  ];
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const titleSpark = document.getElementById('titleSpark');
+
+  function initGreekMorph(el) {
+    const word = el.dataset.text || el.textContent.trim();
+    const rate = el.dataset.morphRate || 'hero';
+    el.setAttribute('aria-label', word);
+    el.textContent = '';
+
+    const spans = [...word].map((ch, idx) => {
+      const s = document.createElement('span');
+      s.className = 'glyph';
+      s.textContent = ch;
+      s.dataset.orig = ch;
+      s.dataset.idx = String(idx);
+      s.setAttribute('aria-hidden', 'true');
+      el.appendChild(s);
+      return s;
+    });
+
+    if (prefersReduced) return;
+
+    let waveBusy = false;
+    const runWave = () => {
+      if (waveBusy) return;
+      waveBusy = true;
+
+      const stepDelay = rate === 'hero' ? 125 : 155; // Smooth left-to-right cadence matching video
+      const holdMs    = rate === 'hero' ? 210 : 190;
+
+      spans.forEach((span, i) => {
+        const pool = WAVE_RUNES[i % WAVE_RUNES.length];
+        const startAt = i * stepDelay;
+
+        setTimeout(() => {
+          span.classList.add('morphing');
+          // First flash the Latin glyph warm white-gold (just like A at start of wave)
+          if (rate === 'hero' && titleSpark) {
+            titleSpark.style.left = `${((i + 0.5) / spans.length) * 100}%`;
+            titleSpark.classList.add('lit');
+          }
+          // Swap to primary Greek rune matching the reference frame sequence
+          if (i > 0) {
+            setTimeout(() => { span.textContent = pool[0]; }, 35);
+            // Brief second Greek glyph shimmer right on the crest (like Θ -> Ω / Η -> Ξ)
+            setTimeout(() => {
+              span.textContent = pool[1 % pool.length];
+              span.classList.add('morphing-fade');
+            }, Math.floor(holdMs * 0.55));
+          }
+          // Crystallize back cleanly to brushed-gold Latin right behind the wave
+          setTimeout(() => {
+            span.textContent = span.dataset.orig;
+            span.classList.remove('morphing', 'morphing-fade');
+            if (i === spans.length - 1) {
+              if (rate === 'hero' && titleSpark) titleSpark.classList.remove('lit');
+              waveBusy = false;
+            }
+          }, holdMs + 75);
+        }, startAt);
+      });
+    };
+
+    const scheduleWave = () => {
+      const restMs = rate === 'hero' ? 2800 : 5200; // Rest peacefully in crisp gold between waves (like video!)
+      setTimeout(() => {
+        runWave();
+        scheduleWave();
+      }, restMs);
+    };
+
+    setTimeout(() => {
+      if (rate === 'hero') runWave();
+      scheduleWave();
+    }, rate === 'hero' ? 800 : 2400);
+
+    // Replay the exact sequential wave smoothly on hover over the main title
+    if (rate === 'hero') {
+      el.addEventListener('mouseenter', runWave);
+    }
+  }
+
+  document.querySelectorAll('.greek-morph').forEach(initGreekMorph);
+
+  // Boot!
+  applyLang(currentLang);
+})();

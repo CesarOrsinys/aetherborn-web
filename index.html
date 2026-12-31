@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="assets/img/favicon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 
 <body>
@@ -23,33 +23,25 @@
 
   <!-- Ceremonial AAA Entry Gate (guarantees sound on first click across desktop & mobile) -->
   <div id="preloader" class="preloader gate-screen" role="dialog" aria-modal="true" aria-labelledby="gateWord">
-    <div class="gate-bg" aria-hidden="true">
-      <div class="bg-breath-layer">
-        <img src="assets/img/hero_elida.jpg" alt="" class="gate-bg-img" />
-        <canvas id="gateSceneCanvas" class="living-scene-canvas"></canvas>
-      </div>
-    </div>
+    <div class="gate-bg" aria-hidden="true"></div>
     <div class="gate-vignette" aria-hidden="true"></div>
     <div class="gate-inner">
       <div class="preloader-crest">
-        <video src="assets/img/aether_logo.webm" poster="assets/img/aether_logo.png" autoplay loop muted playsinline
-          width="152" height="152" class="aether-logo-video gate-logo"></video>
+        <video src="assets/img/aether_logo.webm" poster="assets/img/aether_logo.png" autoplay loop muted playsinline width="152" height="152" class="aether-logo-video gate-logo"></video>
       </div>
       <div id="gateWord" class="preloader-word greek-morph" data-text="AETHERBORN">AETHERBORN</div>
       <div class="preloader-sub" data-i18n="preloader_sub">Despertando las aguas de Élida</div>
       <div class="gate-divider" aria-hidden="true"><span></span>◆<span></span></div>
       <button type="button" id="gateEnter" class="btn-forged primary gate-enter-btn" data-magnet>
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
-          aria-hidden="true">
-          <path d="M11 5L6 9H2v6h4l5 4V5z" />
-          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
         </svg>
         <span data-i18n="gate_enter">Entrar a Élida</span>
       </button>
       <p class="gate-hint" data-i18n="gate_sound_hint">Experiencia recomendada con sonido</p>
-      <button type="button" id="gateMute" class="gate-silent-btn" data-i18n="gate_enter_silent">Entrar en
-        silencio</button>
+      <button type="button" id="gateMute" class="gate-silent-btn" data-i18n="gate_enter_silent">Entrar en silencio</button>
     </div>
   </div>
 
@@ -94,11 +86,8 @@
     <!-- ══════════════ HERO ══════════════ -->
     <section id="hero" class="hero">
       <div class="hero-media" id="heroMedia">
-        <div class="bg-breath-layer">
-          <img id="heroImg" src="assets/img/hero_elida.jpg" alt="Mount Elida"
-            onerror="this.src='assets/img/mount_elida.jpg'" />
-          <canvas id="heroSceneCanvas" class="living-scene-canvas" aria-hidden="true"></canvas>
-        </div>
+        <img id="heroImg" src="assets/img/hero_elida.jpg" alt="Mount Elida"
+          onerror="this.src='assets/img/mount_elida.jpg'" />
       </div>
       <div class="hero-vignette" aria-hidden="true"></div>
       <canvas id="heroCanvas" class="hero-canvas" aria-hidden="true"></canvas>
@@ -437,7 +426,6 @@
 
   <script src="i18n.js?v=2"></script>
   <script src="data/lineages.js"></script>
-  <script src="living-bg.js?v=1"></script>
   <script src="app.js?v=4"></script>
 </body>
 

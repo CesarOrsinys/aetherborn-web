@@ -15,13 +15,31 @@
 
   const t = (key) => (I18N[currentLang] && I18N[currentLang][key]) || I18N.es[key] || key;
 
-  // ── 1) Preloader Curtain (snappy 260ms fade-in reveal) ──
-  const dismissPreloader = () => {
-    document.getElementById('preloader').classList.add('done');
+  // ── 1) Ceremonial AAA Entry Gate (guarantees sound on first user click across all browsers & mobile) ──
+  const preloader = document.getElementById('preloader');
+  let gateClosed = false;
+  document.body.classList.add('no-scroll');
+  const openGate = (withSound) => {
+    if (gateClosed) return;
+    gateClosed = true;
+    preloader.classList.add('done');
+    preloader.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('no-scroll');
     document.body.classList.add('loaded');
+    if (typeof window.__aetherEnterAudio === 'function') {
+      window.__aetherEnterAudio(withSound);
+    }
   };
-  window.addEventListener('load', () => setTimeout(dismissPreloader, 260));
-  setTimeout(dismissPreloader, 900);
+  const gateEnterBtn = document.getElementById('gateEnter');
+  const gateMuteBtn = document.getElementById('gateMute');
+  if (gateEnterBtn) gateEnterBtn.addEventListener('click', () => openGate(true));
+  if (gateMuteBtn) gateMuteBtn.addEventListener('click', () => openGate(false));
+  window.addEventListener('keydown', (e) => {
+    if (!gateClosed && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      openGate(true);
+    }
+  });
 
   // ── 2) i18n Engine (ES / EN / PT) ──
   function applyLang(lang) {
@@ -749,10 +767,11 @@
       GESTURE_EVENTS.forEach(ev => window.removeEventListener(ev, onFirstGesture));
     };
     const onFirstGesture = (e) => {
-      if (e.target && e.target.closest && e.target.closest('#audioToggle')) {
+      if (e.target && e.target.closest && (e.target.closest('#audioToggle') || e.target.closest('#gateMute'))) {
         removeGestureHooks();
         return;
       }
+      if (!gateClosed) return;
       if (!userMuted) {
         startMusic().then(ok => { if (ok) removeGestureHooks(); });
       } else {
@@ -773,7 +792,23 @@
       }
     });
 
+    // Triggered synchronously from the ceremonial Entry Gate button (100% browser autoplay compliance!)
+    window.__aetherEnterAudio = (withSound) => {
+      if (withSound) {
+        userMuted = false;
+        localStorage.setItem('aetherborn_audio_muted', '0');
+        removeGestureHooks();
+        startMusic();
+      } else {
+        userMuted = true;
+        localStorage.setItem('aetherborn_audio_muted', '1');
+        removeGestureHooks();
+        stopMusic();
+      }
+    };
+
     if (!userMuted) {
+      // Still attempt eager start if browser site-permission already allows autoplay
       const attemptAutoStart = () => {
         if (userMuted) return;
         startMusic().then(ok => {
@@ -782,14 +817,10 @@
       };
       GESTURE_EVENTS.forEach(ev => window.addEventListener(ev, onFirstGesture, { passive: true }));
       attemptAutoStart();
-      window.addEventListener('load', attemptAutoStart, { once: true });
       bgMusic.addEventListener('playing', () => {
         if (!userMuted && bgMusic.volume < TARGET_VOL) fadeVolume(TARGET_VOL, 700);
         updateAudioLabel();
         removeGestureHooks();
-      });
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && !userMuted && bgMusic.paused) attemptAutoStart();
       });
     }
     updateAudioLabel();

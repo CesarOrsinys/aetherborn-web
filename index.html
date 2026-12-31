@@ -1,16 +1,19 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#05070c" />
   <title>AETHERBORN · Beta Cerrada — Despierta tu Linaje</title>
-  <meta name="description" content="AETHERBORN — Dark-fantasy Greek mythic ARPG in Unreal Engine 5.8. Closed Beta sign-up, eleven divine lineages, and Mount Elida." />
+  <meta name="description"
+    content="AETHERBORN — Dark-fantasy Greek mythic ARPG in Unreal Engine 5.8. Closed Beta sign-up, eleven divine lineages, and Mount Elida." />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="assets/img/favicon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
+
 <body>
   <a href="#main" class="skip-link" data-i18n="skip_to_main">Saltar al contenido</a>
 
@@ -18,13 +21,28 @@
   <div id="cursorRing" class="cursor-ring" aria-hidden="true"></div>
   <div id="cursorDot" class="cursor-dot" aria-hidden="true"></div>
 
-  <!-- Dramatic Preloader Curtain -->
-  <div id="preloader" class="preloader" aria-hidden="true">
-    <div class="preloader-crest">
-      <video src="assets/img/aether_logo.webm" poster="assets/img/aether_logo.png" autoplay loop muted playsinline width="144" height="144" class="aether-logo-video"></video>
+  <!-- Ceremonial AAA Entry Gate (guarantees sound on first click across desktop & mobile) -->
+  <div id="preloader" class="preloader gate-screen" role="dialog" aria-modal="true" aria-labelledby="gateWord">
+    <div class="gate-bg" aria-hidden="true"></div>
+    <div class="gate-vignette" aria-hidden="true"></div>
+    <div class="gate-inner">
+      <div class="preloader-crest">
+        <video src="assets/img/aether_logo.webm" poster="assets/img/aether_logo.png" autoplay loop muted playsinline width="152" height="152" class="aether-logo-video gate-logo"></video>
+      </div>
+      <div id="gateWord" class="preloader-word greek-morph" data-text="AETHERBORN">AETHERBORN</div>
+      <div class="preloader-sub" data-i18n="preloader_sub">Despertando las aguas de Élida</div>
+      <div class="gate-divider" aria-hidden="true"><span></span>◆<span></span></div>
+      <button type="button" id="gateEnter" class="btn-forged primary gate-enter-btn" data-magnet>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+        <span data-i18n="gate_enter">Entrar a Élida</span>
+      </button>
+      <p class="gate-hint" data-i18n="gate_sound_hint">Experiencia recomendada con sonido</p>
+      <button type="button" id="gateMute" class="gate-silent-btn" data-i18n="gate_enter_silent">Entrar en silencio</button>
     </div>
-    <div class="preloader-word greek-morph" data-text="AETHERBORN">AETHERBORN</div>
-    <div class="preloader-sub" data-i18n="preloader_sub">Invocando la Tregua de Élida</div>
   </div>
 
   <!-- Scroll Progress Gold Hairline -->
@@ -33,7 +51,8 @@
   <!-- Floating Glass-Obsidian Navigation -->
   <header id="siteHeader" class="site-header">
     <a href="#hero" class="brand-mark" aria-label="AETHERBORN">
-      <video src="assets/img/aether_logo.webm" poster="assets/img/aether_logo.png" autoplay loop muted playsinline width="46" height="46" class="aether-logo-video nav-crest" aria-hidden="true"></video>
+      <video src="assets/img/aether_logo.webm" poster="assets/img/aether_logo.png" autoplay loop muted playsinline
+        width="46" height="46" class="aether-logo-video nav-crest" aria-hidden="true"></video>
       <span class="brand-word greek-morph" data-text="AETHERBORN" data-morph-rate="slow">AETHERBORN</span>
     </a>
 
@@ -46,7 +65,8 @@
     </nav>
 
     <div class="header-right">
-      <button type="button" id="audioToggle" class="audio-toggle" aria-label="Activar música" aria-pressed="false" title="Activar música">
+      <button type="button" id="audioToggle" class="audio-toggle" aria-label="Activar música" aria-pressed="false"
+        title="Activar música">
         <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
       </button>
       <div class="lang-switch" role="group" aria-label="Language">
@@ -66,7 +86,8 @@
     <!-- ══════════════ HERO ══════════════ -->
     <section id="hero" class="hero">
       <div class="hero-media" id="heroMedia">
-        <img id="heroImg" src="assets/img/hero_elida.jpg" alt="Mount Elida" onerror="this.src='assets/img/mount_elida.jpg'" />
+        <img id="heroImg" src="assets/img/hero_elida.jpg" alt="Mount Elida"
+          onerror="this.src='assets/img/mount_elida.jpg'" />
       </div>
       <div class="hero-vignette" aria-hidden="true"></div>
       <canvas id="heroCanvas" class="hero-canvas" aria-hidden="true"></canvas>
@@ -86,13 +107,16 @@
           Fuiste extranjero bajo un cielo de hierro; al decimosexto invierno, la sangre antigua rompió el silencio.
         </p>
         <p class="hero-desc reveal-hero" data-i18n="hero_desc">
-          Las sombras que caminan entre los mortales codician tu fulgor. Atiende el verso que arde en tus sueños, cruza las aguas hacia Élida y fórjate ante los ojos del Olimpo antes de que los Caídos reclamen tu destino.
+          Las sombras que caminan entre los mortales codician tu fulgor. Atiende el verso que arde en tus sueños, cruza
+          las aguas hacia Élida y fórjate ante los ojos del Olimpo antes de que los Caídos reclamen tu destino.
         </p>
 
         <div class="hero-actions reveal-hero">
           <a href="#beta" class="btn-forged primary" data-magnet>
             <span data-i18n="hero_cta_primary">Solicitar acceso a la Beta</span>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
           </a>
           <a href="#world" class="btn-forged ghost" data-magnet>
             <span data-i18n="hero_cta_secondary">Explorar el mundo</span>
@@ -114,13 +138,17 @@
     <!-- ══════════════ METRICS BAND ══════════════ -->
     <section id="metrics" class="metrics-band">
       <div class="metrics-inner">
-        <div class="metric reveal"><span class="metric-num" data-count="11">0</span><span class="metric-lbl" data-i18n="stat_lineages">Linajes divinos</span></div>
+        <div class="metric reveal"><span class="metric-num" data-count="11">0</span><span class="metric-lbl"
+            data-i18n="stat_lineages">Linajes divinos</span></div>
         <div class="metric-div" aria-hidden="true"></div>
-        <div class="metric reveal"><span class="metric-num" data-count="132">0</span><span class="metric-lbl" data-i18n="stat_actives">Habilidades activas</span></div>
+        <div class="metric reveal"><span class="metric-num" data-count="132">0</span><span class="metric-lbl"
+            data-i18n="stat_actives">Habilidades activas</span></div>
         <div class="metric-div" aria-hidden="true"></div>
-        <div class="metric reveal"><span class="metric-num" data-count="462">0</span><span class="metric-lbl" data-i18n="stat_nodes">Nodos entrelazados</span></div>
+        <div class="metric reveal"><span class="metric-num" data-count="462">0</span><span class="metric-lbl"
+            data-i18n="stat_nodes">Nodos entrelazados</span></div>
         <div class="metric-div" aria-hidden="true"></div>
-        <div class="metric reveal"><span class="metric-num" data-count="30">0</span><span class="metric-lbl" data-i18n="stat_levels">Niveles de maestría</span></div>
+        <div class="metric reveal"><span class="metric-num" data-count="30">0</span><span class="metric-lbl"
+            data-i18n="stat_levels">Niveles de maestría</span></div>
       </div>
     </section>
 
@@ -129,13 +157,15 @@
       <div class="section-head reveal">
         <span class="section-eyebrow" data-i18n="world_eyebrow">CRÓNICAS DE ÉLIDA</span>
         <h2 class="section-title" data-i18n="world_title">El eco del mito en la era de ceniza</h2>
-        <p class="section-sub" data-i18n="world_sub">Del augurio que desgarra la vigilia hasta las aguas donde se templan héroes… y donde la ambición engendra a los Caídos.</p>
+        <p class="section-sub" data-i18n="world_sub">Del augurio que desgarra la vigilia hasta las aguas donde se
+          templan héroes… y donde la ambición engendra a los Caídos.</p>
       </div>
 
       <div class="lore-tabs reveal" role="tablist">
         <button type="button" class="lore-tab active" data-lore="veil" data-i18n="world_tab_veil">El Despertar</button>
         <button type="button" class="lore-tab" data-lore="elis" data-i18n="world_tab_elis">Élida</button>
-        <button type="button" class="lore-tab" data-lore="ekecheiria" data-i18n="world_tab_ekecheiria">La Ekecheiria</button>
+        <button type="button" class="lore-tab" data-lore="ekecheiria" data-i18n="world_tab_ekecheiria">La
+          Ekecheiria</button>
         <button type="button" class="lore-tab" data-lore="eleos" data-i18n="world_tab_eleos">Quirón</button>
         <button type="button" class="lore-tab" data-lore="pisa" data-i18n="world_tab_pisa">Los Caídos</button>
         <button type="button" class="lore-tab" data-lore="beyond" data-i18n="world_tab_beyond">Gestas y Bestias</button>
@@ -143,7 +173,8 @@
 
       <div class="lore-stage reveal">
         <div class="lore-art">
-          <img id="loreImg" src="assets/img/combat_storm.jpg" alt="Aetherborn Lore" onerror="this.src='assets/img/mount_elida.jpg'" />
+          <img id="loreImg" src="assets/img/combat_storm.jpg" alt="Aetherborn Lore"
+            onerror="this.src='assets/img/mount_elida.jpg'" />
           <div class="lore-art-vignette"></div>
         </div>
         <div class="lore-copy">
@@ -179,10 +210,18 @@
           <p id="linLore" class="lin-lore"></p>
 
           <div class="lin-bars">
-            <div class="lin-bar-row"><span data-i18n="lin_attr_power">Poder</span><div class="lin-meter"><i id="barPower"></i></div><b id="valPower"></b></div>
-            <div class="lin-bar-row"><span data-i18n="lin_attr_defense">Defensa</span><div class="lin-meter"><i id="barDefense"></i></div><b id="valDefense"></b></div>
-            <div class="lin-bar-row"><span data-i18n="lin_attr_mobility">Movilidad</span><div class="lin-meter"><i id="barMobility"></i></div><b id="valMobility"></b></div>
-            <div class="lin-bar-row"><span data-i18n="lin_attr_control">Control</span><div class="lin-meter"><i id="barControl"></i></div><b id="valControl"></b></div>
+            <div class="lin-bar-row"><span data-i18n="lin_attr_power">Poder</span>
+              <div class="lin-meter"><i id="barPower"></i></div><b id="valPower"></b>
+            </div>
+            <div class="lin-bar-row"><span data-i18n="lin_attr_defense">Defensa</span>
+              <div class="lin-meter"><i id="barDefense"></i></div><b id="valDefense"></b>
+            </div>
+            <div class="lin-bar-row"><span data-i18n="lin_attr_mobility">Movilidad</span>
+              <div class="lin-meter"><i id="barMobility"></i></div><b id="valMobility"></b>
+            </div>
+            <div class="lin-bar-row"><span data-i18n="lin_attr_control">Control</span>
+              <div class="lin-meter"><i id="barControl"></i></div><b id="valControl"></b>
+            </div>
           </div>
 
           <div class="lin-skills-wrap">
@@ -193,7 +232,8 @@
 
         <div class="lin-constellation-wrap">
           <canvas id="miniTreeCanvas" width="560" height="390"></canvas>
-          <span class="mini-tree-caption" data-i18n="lin_constellation_note">Constelación activa · 42 nodos · 2–3 rutas por activa</span>
+          <span class="mini-tree-caption" data-i18n="lin_constellation_note">Constelación activa · 42 nodos · 2–3 rutas
+            por activa</span>
         </div>
       </div>
     </section>
@@ -209,7 +249,8 @@
       <div class="systems-grid">
         <article class="tilt-card reveal" data-tilt>
           <div class="card-spotlight"></div>
-          <div class="sys-img-wrap"><img src="assets/img/combat_storm.jpg" alt="Combat" onerror="this.src='assets/img/mount_elida.jpg'" /></div>
+          <div class="sys-img-wrap"><img src="assets/img/combat_storm.jpg" alt="Combat"
+              onerror="this.src='assets/img/mount_elida.jpg'" /></div>
           <div class="sys-body">
             <span class="sys-tag" data-i18n="sys_card1_tag">Combate activo</span>
             <h3 data-i18n="sys_card1_title">Habilidades elementales reales</h3>
@@ -219,7 +260,8 @@
 
         <article class="tilt-card reveal" data-tilt>
           <div class="card-spotlight"></div>
-          <div class="sys-img-wrap"><img src="assets/img/beta_portal.jpg" alt="Constellation" onerror="this.src='assets/img/mount_elida.jpg'" /></div>
+          <div class="sys-img-wrap"><img src="assets/img/beta_portal.jpg" alt="Constellation"
+              onerror="this.src='assets/img/mount_elida.jpg'" /></div>
           <div class="sys-body">
             <span class="sys-tag" data-i18n="sys_card2_tag">Constelación de 30 niveles</span>
             <h3 data-i18n="sys_card2_title">Árbol procedural entrelazado</h3>
@@ -229,7 +271,8 @@
 
         <article class="tilt-card reveal" data-tilt>
           <div class="card-spotlight"></div>
-          <div class="sys-img-wrap"><img src="assets/img/bestiary_labyrinth.jpg" alt="Stats" onerror="this.src='assets/img/mythic_ruins.jpg'" /></div>
+          <div class="sys-img-wrap"><img src="assets/img/bestiary_labyrinth.jpg" alt="Stats"
+              onerror="this.src='assets/img/mythic_ruins.jpg'" /></div>
           <div class="sys-body">
             <span class="sys-tag" data-i18n="sys_card3_tag">Equilibrio real</span>
             <h3 data-i18n="sys_card3_title">Stats, armadura y resistencias</h3>
@@ -260,26 +303,34 @@
       <div class="beta-card beta-sealed reveal">
         <div class="beta-seal-emblem" aria-hidden="true">
           <svg viewBox="0 0 64 64" width="60" height="60" fill="none">
-            <path d="M32 4 L60 32 L32 60 L4 32 Z" stroke="#eab95c" stroke-width="1.5" stroke-opacity="0.75"/>
-            <path d="M32 13 L51 32 L32 51 L13 32 Z" stroke="#fde8b2" stroke-width="1" stroke-opacity="0.45"/>
-            <rect x="24" y="30" width="16" height="12" rx="2" stroke="#fde8b2" stroke-width="1.6" fill="rgba(234,185,92,0.12)"/>
-            <path d="M27 30 v-4 a5 5 0 0 1 10 0 v4" stroke="#fde8b2" stroke-width="1.6"/>
-            <circle cx="32" cy="36" r="1.6" fill="#fde8b2"/>
+            <path d="M32 4 L60 32 L32 60 L4 32 Z" stroke="#eab95c" stroke-width="1.5" stroke-opacity="0.75" />
+            <path d="M32 13 L51 32 L32 51 L13 32 Z" stroke="#fde8b2" stroke-width="1" stroke-opacity="0.45" />
+            <rect x="24" y="30" width="16" height="12" rx="2" stroke="#fde8b2" stroke-width="1.6"
+              fill="rgba(234,185,92,0.12)" />
+            <path d="M27 30 v-4 a5 5 0 0 1 10 0 v4" stroke="#fde8b2" stroke-width="1.6" />
+            <circle cx="32" cy="36" r="1.6" fill="#fde8b2" />
           </svg>
         </div>
 
         <span class="section-eyebrow" data-i18n="beta_eyebrow">BETA CERRADA · UMBRAL SELLADO</span>
         <h2 class="beta-title" data-i18n="beta_title">El umbral aún permanece sellado</h2>
-        <p class="beta-sub beta-sealed-prose" data-i18n="beta_sealed_msg">Las estrellas no han señalado todavía el decimosexto invierno. Tu ascendencia duerme en silencio bajo el velo, y los ríos de Élida aún no permiten el paso. Aguarda: cuando el Oráculo dicte la hora, el bronce se abrirá y el primer llamado resonará entre las nubes.</p>
+        <p class="beta-sub beta-sealed-prose" data-i18n="beta_sealed_msg">Las estrellas no han señalado todavía el
+          decimosexto invierno. Tu ascendencia duerme en silencio bajo el velo, y los ríos de Élida aún no permiten el
+          paso. Aguarda: cuando el Oráculo dicte la hora, el bronce se abrirá y el primer llamado resonará entre las
+          nubes.</p>
 
         <div class="beta-seal-divider" aria-hidden="true"><span></span>◆<span></span></div>
 
         <button type="button" class="btn-forged wide beta-locked-btn" disabled aria-disabled="true">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9">
+            <rect x="5" y="11" width="14" height="9" rx="2" />
+            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+          </svg>
           <span data-i18n="beta_locked_btn">El despertar aún no ha comenzado</span>
         </button>
 
-        <p class="beta-note beta-sealed-whisper" data-i18n="beta_note">Ninguna sangre puede despertar antes de tiempo.</p>
+        <p class="beta-note beta-sealed-whisper" data-i18n="beta_note">Ninguna sangre puede despertar antes de tiempo.
+        </p>
       </div>
     </section>
 
@@ -293,19 +344,27 @@
       <div class="faq-list reveal">
         <div class="faq-item">
           <button type="button" class="faq-q"><span data-i18n="faq_q1"></span><i>+</i></button>
-          <div class="faq-a"><p data-i18n="faq_a1"></p></div>
+          <div class="faq-a">
+            <p data-i18n="faq_a1"></p>
+          </div>
         </div>
         <div class="faq-item">
           <button type="button" class="faq-q"><span data-i18n="faq_q2"></span><i>+</i></button>
-          <div class="faq-a"><p data-i18n="faq_a2"></p></div>
+          <div class="faq-a">
+            <p data-i18n="faq_a2"></p>
+          </div>
         </div>
         <div class="faq-item">
           <button type="button" class="faq-q"><span data-i18n="faq_q3"></span><i>+</i></button>
-          <div class="faq-a"><p data-i18n="faq_a3"></p></div>
+          <div class="faq-a">
+            <p data-i18n="faq_a3"></p>
+          </div>
         </div>
         <div class="faq-item">
           <button type="button" class="faq-q"><span data-i18n="faq_q4"></span><i>+</i></button>
-          <div class="faq-a"><p data-i18n="faq_a4"></p></div>
+          <div class="faq-a">
+            <p data-i18n="faq_a4"></p>
+          </div>
         </div>
       </div>
     </section>
@@ -317,7 +376,8 @@
     <div class="footer-inner">
       <div class="footer-brand">
         <div class="footer-brand-row">
-          <video src="assets/img/aether_logo.webm" poster="assets/img/aether_logo.png" autoplay loop muted playsinline width="42" height="42" class="aether-logo-video" aria-hidden="true"></video>
+          <video src="assets/img/aether_logo.webm" poster="assets/img/aether_logo.png" autoplay loop muted playsinline
+            width="42" height="42" class="aether-logo-video" aria-hidden="true"></video>
           <span class="footer-word greek-morph" data-text="AETHERBORN" data-morph-rate="slow">AETHERBORN</span>
         </div>
         <span class="footer-status" data-i18n="footer_status">Estado: Desarrollo activo · Beta Privada</span>
@@ -356,15 +416,17 @@
           <div><span data-i18n="beta_modal_id">Código de Heraldo</span><b id="ticketCode">ELIDA-0000</b></div>
           <div><span data-i18n="beta_modal_lineage">Linaje elegido</span><b id="ticketLineage">Poseidón</b></div>
         </div>
-        <button type="button" id="ticketClose" class="btn-forged primary" data-i18n="beta_modal_close">Volver al santuario</button>
+        <button type="button" id="ticketClose" class="btn-forged primary" data-i18n="beta_modal_close">Volver al
+          santuario</button>
       </div>
     </div>
   </div>
 
-  <audio id="bgMusic" src="assets/audio/aether_theme.mp3?v=2" autoplay loop preload="auto"></audio>
+  <audio id="bgMusic" src="assets/audio/aether_theme.mp3?v=2" loop preload="auto"></audio>
 
-  <script src="i18n.js"></script>
+  <script src="i18n.js?v=2"></script>
   <script src="data/lineages.js"></script>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
+
 </html>

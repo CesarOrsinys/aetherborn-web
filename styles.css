@@ -114,21 +114,80 @@ body::after {
   filter: drop-shadow(0 0 18px rgba(255, 224, 145, 0.72));
 }
 
-/* Preloader Curtain */
+/* Ceremonial AAA Entry Gate */
 .preloader {
   position: fixed; inset: 0; z-index: 190;
-  background: radial-gradient(circle at 50% 45%, #0c1322, #03050a 70%);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s ease;
+  background: #04060b;
+  display: flex; align-items: center; justify-content: center;
+  padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  overflow: hidden;
+  transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.72s ease, transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.preloader.done { opacity: 0; visibility: hidden; pointer-events: none; }
+.preloader.done {
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: scale(1.045);
+}
+.gate-bg {
+  position: absolute; inset: -4%; z-index: 0;
+  background: url("assets/img/hero_elida.jpg") center 42% / cover no-repeat;
+  filter: saturate(0.88) brightness(0.42) contrast(1.12);
+  animation: heroBreath 24s ease-in-out infinite alternate;
+}
+.gate-vignette {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 48%, rgba(8, 12, 22, 0.36) 0%, rgba(4, 6, 11, 0.88) 72%, #03050a 100%),
+    linear-gradient(180deg, rgba(4, 6, 11, 0.75) 0%, transparent 35%, rgba(4, 6, 11, 0.86) 100%);
+}
+.gate-inner {
+  position: relative; z-index: 2; max-width: 520px; width: 100%;
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px;
+}
+.gate-logo {
+  width: clamp(118px, 28vw, 152px); height: clamp(118px, 28vw, 152px);
+  filter: drop-shadow(0 0 28px rgba(234, 185, 92, 0.52));
+}
 .pre-spin { transform-origin: 40px 40px; animation: preSpin 5s linear infinite; }
 @keyframes preSpin { to { transform: rotate(360deg); } }
 .preloader-word {
-  font-family: var(--serif); font-size: 28px; letter-spacing: 0.28em; font-weight: 700;
-  color: var(--gold-bright); text-shadow: 0 0 28px rgba(234, 185, 92, 0.55);
+  font-family: var(--serif); font-size: clamp(26px, 6.2vw, 42px); letter-spacing: clamp(0.14em, 0.24em, 0.26em); font-weight: 700;
+  color: var(--gold-bright); text-shadow: 0 4px 32px rgba(0, 0, 0, 0.9), 0 0 32px rgba(234, 185, 92, 0.55);
 }
-.preloader-sub { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
+.preloader-sub {
+  font-family: var(--serif); font-style: italic;
+  font-size: clamp(12.5px, 2.2vw, 15px); letter-spacing: 0.14em; text-transform: none;
+  color: rgba(243, 236, 221, 0.8);
+}
+.gate-divider {
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  width: min(240px, 68vw); margin: 4px 0 8px;
+  color: var(--gold); font-size: 9px;
+}
+.gate-divider span {
+  flex: 1; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(234, 185, 92, 0.72), transparent);
+}
+.gate-enter-btn {
+  min-width: min(280px, 84vw); padding: 15px 34px; font-size: 13px;
+  letter-spacing: 0.18em;
+  box-shadow: 0 12px 42px rgba(234, 185, 92, 0.36), 0 0 0 1px rgba(255, 242, 200, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  animation: gateGlow 3.2s ease-in-out infinite alternate;
+}
+@keyframes gateGlow {
+  from { box-shadow: 0 10px 32px rgba(234, 185, 92, 0.28), 0 0 0 1px rgba(255, 242, 200, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.6); }
+  to   { box-shadow: 0 14px 48px rgba(234, 185, 92, 0.56), 0 0 0 1px rgba(255, 242, 200, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.75); }
+}
+.gate-hint {
+  margin: 4px 0 0; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: rgba(218, 198, 152, 0.72);
+}
+.gate-silent-btn {
+  border: 0; background: transparent; padding: 6px 14px;
+  font-size: 11.5px; letter-spacing: 0.1em; color: rgba(166, 158, 144, 0.72);
+  text-decoration: underline; text-underline-offset: 4px;
+  cursor: pointer; transition: color 0.22s ease;
+}
+.gate-silent-btn:hover { color: var(--gold-bright); }
 
 /* Scroll Progress Hairline */
 .scroll-progress {

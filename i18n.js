@@ -20,6 +20,7 @@ window.AETHER_I18N = {
     lin_ledger_title: "Compendio del Linaje",
     audio_play: "Activar música",
     audio_mute: "Silenciar música",
+    audio_volume: "Volumen de la música",
 
     hero_eyebrow: "ALPHA CERRADA · UNREAL ENGINE 5.8",
     hero_tagline: "Fuiste extranjero bajo un cielo de hierro; al decimosexto invierno, la sangre antigua rompió el silencio.",
@@ -181,6 +182,7 @@ window.AETHER_I18N = {
     lin_ledger_title: "Lineage Compendium",
     audio_play: "Play music",
     audio_mute: "Mute music",
+    audio_volume: "Music volume",
 
     hero_eyebrow: "CLOSED ALPHA · UNREAL ENGINE 5.8",
     hero_tagline: "You walked as a stranger beneath a sky of iron; in your sixteenth winter, ancient blood broke the silence.",
@@ -342,6 +344,7 @@ window.AETHER_I18N = {
     lin_ledger_title: "Compêndio da Linhagem",
     audio_play: "Ativar música",
     audio_mute: "Silenciar música",
+    audio_volume: "Volume da música",
 
     hero_eyebrow: "ALPHA FECHADO · UNREAL ENGINE 5.8",
     hero_tagline: "Foste estrangeiro sob um céu de ferro; no décimo sexto inverno, o sangue antigo rompeu o silêncio.",

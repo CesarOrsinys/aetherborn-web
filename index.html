@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=14" />
+  <link rel="stylesheet" href="styles.css?v=15" />
 </head>
 
 <body>
@@ -77,10 +77,21 @@
     </nav>
 
     <div class="header-right">
-      <button type="button" id="audioToggle" class="audio-toggle" aria-label="Activar música" aria-pressed="false"
-        title="Activar música">
-        <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
-      </button>
+      <div class="audio-control" id="audioControl">
+        <button type="button" id="audioToggle" class="audio-toggle" aria-label="Activar música" aria-pressed="false"
+          title="Activar música">
+          <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>
+        <button type="button" id="audioVolBtn" class="audio-vol-btn" aria-label="Ajustar volumen" aria-expanded="false"
+          title="Ajustar volumen">
+          <span aria-hidden="true">▾</span>
+        </button>
+        <div class="audio-slider-wrap" id="audioSliderWrap">
+          <input type="range" id="audioVolume" class="audio-volume" min="0" max="100" step="1" value="55"
+            aria-label="Volumen de la música" title="Volumen de la música" />
+          <span id="audioVolPct" class="audio-vol-pct" aria-hidden="true">55%</span>
+        </div>
+      </div>
       <div class="lang-switch" role="group" aria-label="Language">
         <button type="button" data-lang="es" class="lang-btn active">ES</button>
         <button type="button" data-lang="en" class="lang-btn">EN</button>
@@ -586,9 +597,9 @@
 
   <audio id="bgMusic" src="assets/audio/aether_theme.mp3?v=2" loop preload="auto"></audio>
 
-  <script src="i18n.js?v=5"></script>
+  <script src="i18n.js?v=6"></script>
   <script src="data/lineages.js"></script>
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=13"></script>
 </body>
 
 </html>

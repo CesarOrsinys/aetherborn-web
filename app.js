@@ -928,21 +928,47 @@
     setTimeout(scheduleAmbientWhisper, 4200);
   }
 
-  // ── 14) Ambient Background Music (Seamless Loop + Auto-unlock) ──
+  // ── 14) Ambient Background Music (Seamless Loop + Volume Control + Auto-unlock) ──
   const bgMusic = document.getElementById('bgMusic');
   const audioToggle = document.getElementById('audioToggle');
-  const TARGET_VOL = 0.55;
+  const audioControl = document.getElementById('audioControl');
+  const audioVolBtn = document.getElementById('audioVolBtn');
+  const audioVolume = document.getElementById('audioVolume');
+  const audioVolPct = document.getElementById('audioVolPct');
+  const DEFAULT_VOL = 0.55;
+  let storedVol = Number(localStorage.getItem('aetherborn_audio_vol'));
+  let targetVol = Number.isFinite(storedVol) && localStorage.getItem('aetherborn_audio_vol') !== null
+    ? Math.max(0, Math.min(1, storedVol))
+    : DEFAULT_VOL;
   let fadeRaf = null;
-  let userMuted = localStorage.getItem('aetherborn_audio_muted') === '1';
+  let userMuted = localStorage.getItem('aetherborn_audio_muted') === '1' || targetVol === 0;
+
+  function syncVolumeUI(vol, mutedState) {
+    const shown = mutedState ? 0 : Math.round(vol * 100);
+    if (audioVolume) {
+      audioVolume.value = String(shown);
+      audioVolume.style.setProperty('--vol-pct', shown + '%');
+      const vLbl = t('audio_volume');
+      audioVolume.setAttribute('aria-label', vLbl);
+      audioVolume.setAttribute('title', `${vLbl}: ${shown}%`);
+    }
+    if (audioVolBtn) {
+      const vLbl = t('audio_volume');
+      audioVolBtn.setAttribute('aria-label', vLbl);
+      audioVolBtn.setAttribute('title', `${vLbl}: ${shown}%`);
+    }
+    if (audioVolPct) audioVolPct.textContent = shown + '%';
+  }
 
   function updateAudioLabel() {
     if (!audioToggle || !bgMusic) return;
-    const isPlaying = !bgMusic.paused && !bgMusic.muted;
+    const isPlaying = !bgMusic.paused && !bgMusic.muted && bgMusic.volume > 0;
     audioToggle.classList.toggle('playing', isPlaying);
     audioToggle.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
     const lbl = t(isPlaying ? 'audio_mute' : 'audio_play');
     audioToggle.setAttribute('aria-label', lbl);
     audioToggle.setAttribute('title', lbl);
+    syncVolumeUI(targetVol, userMuted || bgMusic.muted);
   }
 
   function fadeVolume(to, durationMs = 700, onDone) {
@@ -965,16 +991,20 @@
 
   function startMusic() {
     if (!bgMusic) return Promise.resolve(false);
+    if (targetVol <= 0) {
+      targetVol = 0.35;
+      localStorage.setItem('aetherborn_audio_vol', String(targetVol));
+    }
     bgMusic.muted = false;
-    // If <audio autoplay> already started playback, just ensure volume fades smoothly up!
+    // If <audio autoplay> already started playback, just ensure volume fades smoothly to targetVol!
     if (!bgMusic.paused) {
-      if (bgMusic.volume < TARGET_VOL) fadeVolume(TARGET_VOL, 700);
+      if (Math.abs(bgMusic.volume - targetVol) > 0.01) fadeVolume(targetVol, 500);
       updateAudioLabel();
       return Promise.resolve(true);
     }
     bgMusic.volume = 0;
     return bgMusic.play().then(() => {
-      fadeVolume(TARGET_VOL, 900);
+      fadeVolume(targetVol, 850);
       updateAudioLabel();
       return true;
     }).catch(() => {
@@ -1001,7 +1031,7 @@
       GESTURE_EVENTS.forEach(ev => window.removeEventListener(ev, onFirstGesture));
     };
     const onFirstGesture = (e) => {
-      if (e.target && e.target.closest && (e.target.closest('#audioToggle') || e.target.closest('#gateMute'))) {
+      if (e.target && e.target.closest && (e.target.closest('#audioControl') || e.target.closest('#audioToggle') || e.target.closest('#gateMute'))) {
         removeGestureHooks();
         return;
       }
@@ -1014,7 +1044,7 @@
     };
 
     audioToggle.addEventListener('click', () => {
-      if (bgMusic.paused || bgMusic.muted) {
+      if (bgMusic.paused || bgMusic.muted || userMuted) {
         userMuted = false;
         localStorage.setItem('aetherborn_audio_muted', '0');
         removeGestureHooks();
@@ -1025,6 +1055,51 @@
         stopMusic();
       }
     });
+
+    if (audioVolume) {
+      audioVolume.addEventListener('input', () => {
+        if (fadeRaf) { cancelAnimationFrame(fadeRaf); fadeRaf = null; }
+        const pct = Math.max(0, Math.min(100, Number(audioVolume.value) || 0));
+        const vol = pct / 100;
+        targetVol = vol;
+        localStorage.setItem('aetherborn_audio_vol', String(vol));
+
+        if (vol === 0) {
+          userMuted = true;
+          localStorage.setItem('aetherborn_audio_muted', '1');
+          bgMusic.volume = 0;
+          bgMusic.muted = true;
+          bgMusic.pause();
+          updateAudioLabel();
+          return;
+        }
+
+        userMuted = false;
+        localStorage.setItem('aetherborn_audio_muted', '0');
+        removeGestureHooks();
+        bgMusic.muted = false;
+        bgMusic.volume = vol;
+        if (bgMusic.paused) {
+          bgMusic.play().then(updateAudioLabel).catch(updateAudioLabel);
+        } else {
+          updateAudioLabel();
+        }
+      });
+    }
+
+    if (audioVolBtn && audioControl) {
+      audioVolBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = audioControl.classList.toggle('vol-open');
+        audioVolBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      document.addEventListener('click', (e) => {
+        if (audioControl.classList.contains('vol-open') && !audioControl.contains(e.target)) {
+          audioControl.classList.remove('vol-open');
+          audioVolBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
 
     // Triggered synchronously from the ceremonial Entry Gate button (100% browser autoplay compliance!)
     window.__aetherEnterAudio = (withSound) => {
@@ -1052,7 +1127,7 @@
       GESTURE_EVENTS.forEach(ev => window.addEventListener(ev, onFirstGesture, { passive: true }));
       attemptAutoStart();
       bgMusic.addEventListener('playing', () => {
-        if (!userMuted && bgMusic.volume < TARGET_VOL) fadeVolume(TARGET_VOL, 700);
+        if (!userMuted && Math.abs(bgMusic.volume - targetVol) > 0.01) fadeVolume(targetVol, 600);
         updateAudioLabel();
         removeGestureHooks();
       });

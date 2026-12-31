@@ -250,40 +250,29 @@
         <div class="beta-bg-overlay"></div>
       </div>
 
-      <div class="beta-card reveal">
-        <span class="section-eyebrow" data-i18n="beta_eyebrow">BETA CERRADA · OLEADA I</span>
-        <h2 class="beta-title" data-i18n="beta_title">Recibe tu salvo-conducto hacia Élida</h2>
-        <p class="beta-sub" data-i18n="beta_sub"></p>
+      <div class="beta-card beta-sealed reveal">
+        <div class="beta-seal-emblem" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="60" height="60" fill="none">
+            <path d="M32 4 L60 32 L32 60 L4 32 Z" stroke="#eab95c" stroke-width="1.5" stroke-opacity="0.75"/>
+            <path d="M32 13 L51 32 L32 51 L13 32 Z" stroke="#fde8b2" stroke-width="1" stroke-opacity="0.45"/>
+            <rect x="24" y="30" width="16" height="12" rx="2" stroke="#fde8b2" stroke-width="1.6" fill="rgba(234,185,92,0.12)"/>
+            <path d="M27 30 v-4 a5 5 0 0 1 10 0 v4" stroke="#fde8b2" stroke-width="1.6"/>
+            <circle cx="32" cy="36" r="1.6" fill="#fde8b2"/>
+          </svg>
+        </div>
 
-        <form id="betaForm" class="beta-form" novalidate>
-          <div class="field-group">
-            <label for="betaEmail" data-i18n="beta_email_label">Correo electrónico</label>
-            <input id="betaEmail" type="email" autocomplete="email" data-i18n-placeholder="beta_email_ph" placeholder="heraldo@elida-ekecheiria.com" required />
-          </div>
+        <span class="section-eyebrow" data-i18n="beta_eyebrow">BETA CERRADA · UMBRAL SELLADO</span>
+        <h2 class="beta-title" data-i18n="beta_title">El umbral aún permanece sellado</h2>
+        <p class="beta-sub beta-sealed-prose" data-i18n="beta_sealed_msg">Las estrellas no han señalado todavía el decimosexto invierno. Tu ascendencia duerme en silencio bajo el velo, y los ríos de Élida aún no permiten el paso. Aguarda: cuando el Oráculo dicte la hora, el bronce se abrirá y el primer llamado resonará entre las nubes.</p>
 
-          <div class="field-row">
-            <div class="field-group">
-              <label for="betaPlatform" data-i18n="beta_platform_label">Plataforma preferida</label>
-              <select id="betaPlatform">
-                <option value="PC / Steam">PC · Steam</option>
-                <option value="PC / Epic">PC · Epic Games</option>
-                <option value="PC / Standalone">PC · Launcher Directo</option>
-              </select>
-            </div>
-            <div class="field-group">
-              <label for="betaLineage" data-i18n="beta_lineage_label">Linaje inicial favorito</label>
-              <select id="betaLineage"></select>
-            </div>
-          </div>
+        <div class="beta-seal-divider" aria-hidden="true"><span></span>◆<span></span></div>
 
-          <p id="betaError" class="beta-error" role="alert"></p>
+        <button type="button" class="btn-forged wide beta-locked-btn" disabled aria-disabled="true">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          <span data-i18n="beta_locked_btn">El despertar aún no ha comenzado</span>
+        </button>
 
-          <button type="submit" class="btn-forged primary wide" data-magnet>
-            <span data-i18n="beta_submit">Forjar mi invitación</span>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </button>
-        </form>
-        <p class="beta-note" data-i18n="beta_note"></p>
+        <p class="beta-note beta-sealed-whisper" data-i18n="beta_note">Ninguna sangre puede despertar antes de tiempo.</p>
       </div>
     </section>
 

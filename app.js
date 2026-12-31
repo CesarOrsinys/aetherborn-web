@@ -469,6 +469,7 @@
   // ── 11) Beta Registration Flow + Forged Herald Ticket + Ember Burst ──
   function populateBetaLineages() {
     const sel = document.getElementById('betaLineage');
+    if (!sel) return;
     const prev = sel.value || 'poseidon';
     sel.innerHTML = LINEAGES.map(L => `<option value="${L.id}">${L.name} · ${L.domain[currentLang] || L.domain.es}</option>`).join('');
     sel.value = prev;
@@ -506,7 +507,7 @@
     })(prev);
   }
 
-  betaForm.addEventListener('submit', e => {
+  if (betaForm) betaForm.addEventListener('submit', e => {
     e.preventDefault();
     const email = document.getElementById('betaEmail').value.trim().toLowerCase();
     const lineageId = document.getElementById('betaLineage').value;

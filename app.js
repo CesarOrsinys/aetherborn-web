@@ -467,6 +467,7 @@
 
   function renderGallery() {
     const grid = document.getElementById('galleryGrid');
+    if (!grid) return;
     grid.innerHTML = GALLERY.map((g, i) => `
       <button type="button" class="gal-item" data-idx="${i}">
         <img src="${g.src}" alt="${t(g.cap)}" loading="lazy" />

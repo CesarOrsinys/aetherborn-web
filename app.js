@@ -632,12 +632,15 @@
 
     const code = `ELIDA-${Math.floor(1000 + Math.random() * 9000)}`;
     const linObj = LINEAGES.find(l => l.id === lineageId) || LINEAGES[0];
+    const hpEl = document.getElementById('betaHoneypot');
+    const hpVal = hpEl ? hpEl.value.trim() : '';
     const entry = {
       name, email, lineage: lineageId, platform, playtestRole: roleVal,
       wantsCollab,
       collabRole: wantsCollab && collabRoleSel ? collabRoleSel.value : '',
       portfolioUrl: wantsCollab ? portfolioUrl : '',
       collabMessage: wantsCollab ? collabMsg : '',
+      website: hpVal,
       code, lang: currentLang, at: new Date().toISOString()
     };
     saved.push(entry);
@@ -646,7 +649,7 @@
     if (BETA_ENDPOINT) {
       fetch(BETA_ENDPOINT, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(entry)
       }).catch(() => {});
     }

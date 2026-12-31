@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=13" />
 </head>
 
 <body>
@@ -340,42 +340,110 @@
         <div class="beta-bg-overlay"></div>
       </div>
 
-      <div class="beta-card aether-panel panel-oracle beta-sealed reveal">
-        <div class="beta-seal-emblem" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="56" height="56" fill="none">
-            <path d="M32 4 L60 32 L32 60 L4 32 Z" stroke="#eab95c" stroke-width="1.3" stroke-opacity="0.78" />
-            <path d="M32 12 L52 32 L32 52 L12 32 Z" stroke="#fde8b2" stroke-width="0.9" stroke-opacity="0.38" />
-            <rect x="24" y="30" width="16" height="12" stroke="#fde8b2" stroke-width="1.5"
-              fill="rgba(234,185,92,0.1)" />
-            <path d="M27 30 v-4 a5 5 0 0 1 10 0 v4" stroke="#fde8b2" stroke-width="1.5" />
-            <circle cx="32" cy="36" r="1.5" fill="#fde8b2" />
-          </svg>
-        </div>
-
+      <div class="beta-card aether-panel panel-oracle reveal">
         <div class="panel-header beta-head">
           <span class="meander-cap left" aria-hidden="true"></span>
-          <span class="section-eyebrow" data-i18n="beta_eyebrow">BETA CERRADA · UMBRAL SELLADO</span>
+          <span class="section-eyebrow" data-i18n="beta_eyebrow">BETA CERRADA · REGISTRO DE HERALDOS</span>
           <i class="oracle-dot" aria-hidden="true"></i>
           <span class="meander-cap right" aria-hidden="true"></span>
         </div>
-        <h2 class="beta-title" data-i18n="beta_title">El umbral aún permanece sellado</h2>
-        <p class="beta-sub beta-sealed-prose" data-i18n="beta_sealed_msg">Las estrellas no han señalado todavía el
-          decimosexto invierno. Tu ascendencia duerme en silencio bajo el velo, y los ríos de Élida aún no permiten el
-          paso. Aguarda: cuando el Oráculo dicte la hora, el bronce se abrirá y el primer llamado resonará entre las
-          nubes.</p>
+        <h2 class="beta-title" data-i18n="beta_title">Inscribe tu nombre en el bronce</h2>
+        <p class="beta-sub" data-i18n="beta_sub">Reclama tu salvo-conducto para las pruebas de Élida. Escoge tu estirpe y el rol con el que pondrás a prueba el Olimpo.</p>
 
-        <div class="beta-seal-divider" aria-hidden="true"><span></span>◆<span></span></div>
+        <form id="betaForm" class="beta-form" novalidate>
+          <div class="field-row">
+            <div class="field-group">
+              <label for="betaName" data-i18n="beta_name_label">Nombre o apodo</label>
+              <input id="betaName" name="name" type="text" maxlength="40" autocomplete="name"
+                data-i18n-placeholder="beta_name_ph" placeholder="Alexios" />
+            </div>
+            <div class="field-group">
+              <label for="betaEmail" data-i18n="beta_email_label">Correo del viajero</label>
+              <input id="betaEmail" name="email" type="email" required autocomplete="email"
+                data-i18n-placeholder="beta_email_ph" placeholder="heraldo@correo.com" />
+            </div>
+          </div>
 
-        <button type="button" class="btn-forged wide beta-locked-btn" disabled aria-disabled="true">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7">
-            <rect x="5" y="11" width="14" height="9" />
-            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-          </svg>
-          <span data-i18n="beta_locked_btn">El despertar aún no ha comenzado</span>
-        </button>
+          <div class="field-row">
+            <div class="field-group">
+              <label for="betaLineage" data-i18n="beta_lineage_label">Estirpe jurada</label>
+              <select id="betaLineage" name="lineage"></select>
+            </div>
+            <div class="field-group">
+              <label for="betaPlatform" data-i18n="beta_platform_label">Senda de juego</label>
+              <select id="betaPlatform" name="platform">
+                <option value="pc_win" data-i18n="beta_platform_pc">PC · Windows (UE 5.8)</option>
+                <option value="pc_coop" data-i18n="beta_platform_coop">PC · Cooperativo / Pruebas de Red</option>
+              </select>
+            </div>
+          </div>
 
-        <p class="beta-note beta-sealed-whisper" data-i18n="beta_note">Ninguna sangre puede despertar antes de tiempo.
-        </p>
+          <div class="field-group">
+            <label for="betaRole" data-i18n="beta_role_label">Rol en la prueba</label>
+            <select id="betaRole" name="playtestRole">
+              <option value="combat" data-i18n="beta_role_combat">Heraldo del Combate (PvE y Jefes)</option>
+              <option value="duel" data-i18n="beta_role_duel">Duelista de la Arena (PvP y Balance)</option>
+              <option value="qa" data-i18n="beta_role_qa">Cartógrafo de Errores (QA y Fallos)</option>
+              <option value="net" data-i18n="beta_role_net">Vigía de Red y Rendimiento (Co-op / FPS)</option>
+              <option value="lore" data-i18n="beta_role_lore">Cronista del Mito (Lore y Feedback)</option>
+            </select>
+          </div>
+
+          <label class="collab-check" for="betaCollabToggle">
+            <input type="checkbox" id="betaCollabToggle" name="wantsCollab" />
+            <span class="collab-diamond" aria-hidden="true"></span>
+            <span class="collab-copy">
+              <strong data-i18n="beta_collab_title">¿Deseas forjar Élida con nosotros?</strong>
+              <small data-i18n="beta_collab_sub">Marca este sello si buscas unirte a la creación del juego.</small>
+            </span>
+          </label>
+
+          <div id="collabDrawer" class="collab-drawer" aria-hidden="true">
+            <div class="collab-drawer-inner">
+              <div class="panel-header collab-head">
+                <span class="panel-diamond" aria-hidden="true">◆</span>
+                <span class="panel-eyebrow" data-i18n="beta_collab_eyebrow">FORJA DE ARTESANOS</span>
+                <span class="panel-meander-line" aria-hidden="true"></span>
+              </div>
+
+              <div class="field-group">
+                <label for="collabRole" data-i18n="beta_collab_role_label">Disciplina en la forja</label>
+                <select id="collabRole" name="collabRole">
+                  <option value="unreal" data-i18n="beta_crole_ue">Arquitecto de Unreal (C++ / Blueprints / Red)</option>
+                  <option value="vfx" data-i18n="beta_crole_vfx">Maestro de VFX (Niagara / Shaders)</option>
+                  <option value="3d" data-i18n="beta_crole_3d">Escultor de Formas (3D / Personajes / Criaturas)</option>
+                  <option value="anim" data-i18n="beta_crole_anim">Herrero del Movimiento (Animación / Rigging)</option>
+                  <option value="env" data-i18n="beta_crole_env">Constructor de Élida (Entornos / Iluminación)</option>
+                  <option value="ui" data-i18n="beta_crole_ui">Orfebre de Interfaces (UI / UX / Concept Art)</option>
+                  <option value="audio" data-i18n="beta_crole_audio">Bardo del Olimpo (Música / SFX / MetaSounds)</option>
+                  <option value="design" data-i18n="beta_crole_design">Cronista y Diseñador (Lore / Sistemas / Balance)</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="collabPortfolio" data-i18n="beta_collab_url_label">URL de tu portafolio</label>
+                <input id="collabPortfolio" name="portfolioUrl" type="url"
+                  data-i18n-placeholder="beta_collab_url_ph" placeholder="https://artstation.com/tu-nombre" />
+              </div>
+
+              <div class="field-group">
+                <label for="collabMessage" data-i18n="beta_collab_msg_label">Mensaje o juramento</label>
+                <textarea id="collabMessage" name="collabMessage" rows="3" maxlength="800"
+                  data-i18n-placeholder="beta_collab_msg_ph"
+                  placeholder="Cuéntanos qué forjas, tus herramientas y qué te atrae de AETHERBORN…"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <p id="betaError" class="beta-error" role="alert"></p>
+
+          <button type="submit" class="btn-forged primary wide">
+            <span data-i18n="beta_submit">Inscribir mi nombre</span>
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </button>
+        </form>
+
+        <p class="beta-note" data-i18n="beta_note">Registro en fase preliminar: los datos se guardan localmente en este navegador hasta activar el servidor de inscripciones.</p>
       </div>
     </section>
 
@@ -458,8 +526,10 @@
         <h3 data-i18n="beta_modal_title">Tu nombre ha sido grabado</h3>
         <p data-i18n="beta_modal_desc"></p>
         <div class="ticket-meta">
-          <div><span data-i18n="beta_modal_id">Código de Heraldo</span><b id="ticketCode">ELIDA-0000</b></div>
-          <div><span data-i18n="beta_modal_lineage">Linaje elegido</span><b id="ticketLineage">Poseidón</b></div>
+          <div><span data-i18n="beta_modal_id">Sello del Heraldo</span><b id="ticketCode">ELIDA-0000</b></div>
+          <div><span data-i18n="beta_modal_lineage">Estirpe jurada</span><b id="ticketLineage">Poseidón</b></div>
+          <div class="ticket-span2"><span data-i18n="beta_modal_role">Rol de prueba</span><b id="ticketRole">—</b></div>
+          <div id="ticketCollabRow" class="ticket-span2" hidden><span data-i18n="beta_modal_collab">Disciplina de forja</span><b id="ticketCollab">—</b></div>
         </div>
         <button type="button" id="ticketClose" class="btn-forged primary" data-i18n="beta_modal_close">Volver al
           santuario</button>
@@ -469,9 +539,9 @@
 
   <audio id="bgMusic" src="assets/audio/aether_theme.mp3?v=2" loop preload="auto"></audio>
 
-  <script src="i18n.js?v=2"></script>
+  <script src="i18n.js?v=3"></script>
   <script src="data/lineages.js"></script>
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=9"></script>
 </body>
 
 </html>

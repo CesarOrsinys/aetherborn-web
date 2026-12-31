@@ -156,7 +156,7 @@
       cDot.style.left = `${mx}px`; cDot.style.top = `${my}px`;
     }, { passive: true });
 
-    const interactSel = 'a, button, input, select, .gal-item';
+    const interactSel = 'a, button, input, select, textarea, label.collab-check, .gal-item';
     document.addEventListener('mouseover', e => {
       if (e.target.closest(interactSel)) cRing.classList.add('active');
     });
@@ -540,7 +540,10 @@
     if (e.key === 'ArrowRight') openLightbox(lbIndex + 1);
   });
 
-  // ── 11) Beta Registration Flow + Forged Herald Ticket + Ember Burst ──
+  // ── 11) Beta Registration Flow + Collaborator Forge Drawer + Forged Herald Ticket ──
+  // Plug a Formspree / Google Apps Script / Worker POST URL here to receive live submissions:
+  const BETA_ENDPOINT = '';
+
   function populateBetaLineages() {
     const sel = document.getElementById('betaLineage');
     if (!sel) return;
@@ -552,6 +555,18 @@
   const betaForm = document.getElementById('betaForm');
   const betaError = document.getElementById('betaError');
   const betaModal = document.getElementById('betaModal');
+  const collabToggle = document.getElementById('betaCollabToggle');
+  const collabDrawer = document.getElementById('collabDrawer');
+
+  if (collabToggle && collabDrawer) {
+    const syncCollabDrawer = () => {
+      const open = !!collabToggle.checked;
+      collabDrawer.classList.toggle('open', open);
+      collabDrawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+    };
+    collabToggle.addEventListener('change', syncCollabDrawer);
+    syncCollabDrawer();
+  }
 
   function fireTicketEmbers() {
     const cv = document.getElementById('ticketCanvas');
@@ -583,10 +598,29 @@
 
   if (betaForm) betaForm.addEventListener('submit', e => {
     e.preventDefault();
+    const nameEl = document.getElementById('betaName');
+    const name = nameEl ? nameEl.value.trim() : '';
     const email = document.getElementById('betaEmail').value.trim().toLowerCase();
     const lineageId = document.getElementById('betaLineage').value;
+    const platform = document.getElementById('betaPlatform').value;
+    const roleSel = document.getElementById('betaRole');
+    const roleVal = roleSel ? roleSel.value : 'combat';
+    const roleLabel = roleSel && roleSel.selectedOptions[0] ? roleSel.selectedOptions[0].textContent : roleVal;
+
+    const wantsCollab = !!(collabToggle && collabToggle.checked);
+    const collabRoleSel = document.getElementById('collabRole');
+    const collabUrlEl = document.getElementById('collabPortfolio');
+    const collabMsgEl = document.getElementById('collabMessage');
+    const portfolioUrl = collabUrlEl ? collabUrlEl.value.trim() : '';
+    const collabMsg = collabMsgEl ? collabMsgEl.value.trim() : '';
+    const collabRoleLabel = collabRoleSel && collabRoleSel.selectedOptions[0] ? collabRoleSel.selectedOptions[0].textContent : '';
+
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       betaError.textContent = t('beta_err_email');
+      return;
+    }
+    if (wantsCollab && portfolioUrl && !/^https?:\/\/\S+\.\S+/.test(portfolioUrl)) {
+      betaError.textContent = t('beta_err_url');
       return;
     }
     const saved = JSON.parse(localStorage.getItem('aetherborn_beta_list') || '[]');
@@ -595,18 +629,48 @@
       return;
     }
     betaError.textContent = '';
+
     const code = `ELIDA-${Math.floor(1000 + Math.random() * 9000)}`;
     const linObj = LINEAGES.find(l => l.id === lineageId) || LINEAGES[0];
-    saved.push({ email, lineage: lineageId, platform: document.getElementById('betaPlatform').value, code, at: new Date().toISOString() });
+    const entry = {
+      name, email, lineage: lineageId, platform, playtestRole: roleVal,
+      wantsCollab,
+      collabRole: wantsCollab && collabRoleSel ? collabRoleSel.value : '',
+      portfolioUrl: wantsCollab ? portfolioUrl : '',
+      collabMessage: wantsCollab ? collabMsg : '',
+      code, lang: currentLang, at: new Date().toISOString()
+    };
+    saved.push(entry);
     localStorage.setItem('aetherborn_beta_list', JSON.stringify(saved));
+
+    if (BETA_ENDPOINT) {
+      fetch(BETA_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(entry)
+      }).catch(() => {});
+    }
 
     document.getElementById('ticketCode').textContent = code;
     document.getElementById('ticketLineage').textContent = linObj.name;
+    const tr = document.getElementById('ticketRole');
+    if (tr) tr.textContent = roleLabel;
+    const tcr = document.getElementById('ticketCollabRow');
+    const tc = document.getElementById('ticketCollab');
+    if (tcr && tc) {
+      tcr.hidden = !wantsCollab;
+      tc.textContent = collabRoleLabel || '—';
+    }
+
     betaModal.classList.add('open');
     betaModal.setAttribute('aria-hidden', 'false');
     document.body.classList.add('no-scroll');
     fireTicketEmbers();
     betaForm.reset();
+    if (collabDrawer) {
+      collabDrawer.classList.remove('open');
+      collabDrawer.setAttribute('aria-hidden', 'true');
+    }
   });
 
   document.getElementById('ticketClose').addEventListener('click', () => {

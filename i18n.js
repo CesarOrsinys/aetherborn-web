@@ -1,11 +1,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// AETHERBORN · Beta Website i18n Engine (ES · EN · PT)
+// AETHERBORN · Alpha Website i18n Engine (ES · EN · PT)
 // Poetic, solemn, oracle-voiced mythic prose centered on Élida (Elida).
 // ─────────────────────────────────────────────────────────────────────────────
 
 window.AETHER_I18N = {
   es: {
-    meta_title: "AETHERBORN · Beta Cerrada — El Despertar de Élida",
+    meta_title: "AETHERBORN · Alpha Cerrada — El Despertar de Élida",
     skip_to_main: "Saltar al contenido",
     preloader_sub: "Despertando las aguas de Élida",
     gate_enter: "Entrar a Élida",
@@ -16,18 +16,18 @@ window.AETHER_I18N = {
     nav_systems: "Sistemas",
     nav_gallery: "Archivo",
     nav_faq: "Oráculo",
-    nav_beta_cta: "Acceso Beta",
+    nav_beta_cta: "Acceso Alpha",
     lin_ledger_title: "Compendio del Linaje",
     audio_play: "Activar música",
     audio_mute: "Silenciar música",
 
-    hero_eyebrow: "BETA CERRADA · UNREAL ENGINE 5.8",
+    hero_eyebrow: "ALPHA CERRADA · UNREAL ENGINE 5.8",
     hero_tagline: "Fuiste extranjero bajo un cielo de hierro; al decimosexto invierno, la sangre antigua rompió el silencio.",
     hero_desc: "Las sombras que caminan entre los mortales codician tu fulgor. Atiende el verso que arde en tus sueños, cruza las aguas hacia Élida y fórjate ante los ojos del Olimpo antes de que los Caídos reclamen tu destino.",
-    hero_cta_primary: "Solicitar acceso a la Beta",
+    hero_cta_primary: "Solicitar acceso a la Alpha",
     hero_cta_secondary: "Escuchar la crónica",
     hero_scroll: "Desciende hacia el santuario",
-    hero_status_live: "Vigilia de Beta Privada · El umbral aguarda",
+    hero_status_live: "Vigilia de Alpha Privada · El umbral aguarda",
 
     stat_lineages: "Estirpes divinas",
     stat_actives: "Ritos de combate",
@@ -96,13 +96,13 @@ window.AETHER_I18N = {
     gal_cap_fallen: "Los Caídos que rindieron su juramento ante la codicia",
     gal_cap_portal: "El umbral dorado que aguarda más allá del río",
 
-    beta_eyebrow: "BETA CERRADA · UMBRAL SELLADO",
+    beta_eyebrow: "ALPHA CERRADA · UMBRAL SELLADO",
     beta_title: "El umbral aún permanece sellado",
     beta_sub: "Aguarda el llamado del Oráculo.",
     beta_sealed_msg: "Las estrellas no han señalado todavía el decimosexto invierno. Tu ascendencia duerme en silencio bajo el velo, y los ríos de Élida aún no permiten el paso. Aguarda: cuando el Oráculo dicte la hora, el bronce se abrirá y el primer llamado resonará entre las nubes.",
     beta_locked_btn: "El despertar aún no ha comenzado",
     beta_note: "Ninguna sangre puede despertar antes de tiempo.",
-    beta_open_eyebrow: "BETA CERRADA · REGISTRO DE HERALDOS",
+    beta_open_eyebrow: "ALPHA CERRADA · REGISTRO DE HERALDOS",
     beta_open_title: "Inscribe tu nombre en el bronce",
     beta_open_sub: "Reclama tu salvo-conducto para las pruebas de Élida. Escoge tu estirpe y el rol con el que pondrás a prueba el Olimpo.",
     beta_open_note: "Tus datos solo son visibles para el equipo de AETHERBORN.",
@@ -154,7 +154,7 @@ window.AETHER_I18N = {
     faq_title: "Antes de cruzar la corriente",
     faq_q1: "¿Qué es Élida y qué sella la Ekecheiria?",
     faq_a1: "Élida es la forja sagrada del ejército del Olimpo, tendida entre los ríos Alfeo y Peneo. Bajo la Ekecheiria inscrita en bronce reposa como tierra de amparo donde Quirón instruye a los Aetherborn para emprender gestas ante los dioses.",
-    faq_q2: "¿Qué aguarda en esta primera vigilia de Beta?",
+    faq_q2: "¿Qué aguarda en esta primera vigilia de Alpha?",
     faq_a2: "La arena de Helios, el oficio de espada, escudo y arco, el cooperativo local en Listen Server (con Party y Duelo mutuo), el compendio de resistencias y la constelación de treinta grados.",
     faq_q3: "¿Sobre qué cimientos se erige AETHERBORN?",
     faq_a3: "Exclusivamente sobre Unreal Engine 5.8.4, con simulación, combate y red forjados en C++ bajo una arquitectura soberana sin ataduras obligatorias a Steam.",
@@ -162,11 +162,11 @@ window.AETHER_I18N = {
     faq_a4: "Sí: la página guarda tu lengua entre español, inglés y portugués, y está dispuesta para acoger nuevas voces.",
 
     footer_copy: "© 2026 Tinker & Co. · AETHERBORN. Todos los derechos reservados.",
-    footer_status: "Estado: Forja activa · Beta Privada"
+    footer_status: "Estado: Forja activa · Alpha Privada"
   },
 
   en: {
-    meta_title: "AETHERBORN · Closed Beta — The Awakening of Elida",
+    meta_title: "AETHERBORN · Closed Alpha — The Awakening of Elida",
     skip_to_main: "Skip to content",
     preloader_sub: "Awakening the waters of Elida",
     gate_enter: "Enter Elida",
@@ -177,18 +177,18 @@ window.AETHER_I18N = {
     nav_systems: "Systems",
     nav_gallery: "Archive",
     nav_faq: "Oracle",
-    nav_beta_cta: "Beta Access",
+    nav_beta_cta: "Alpha Access",
     lin_ledger_title: "Lineage Compendium",
     audio_play: "Play music",
     audio_mute: "Mute music",
 
-    hero_eyebrow: "CLOSED BETA · UNREAL ENGINE 5.8",
+    hero_eyebrow: "CLOSED ALPHA · UNREAL ENGINE 5.8",
     hero_tagline: "You walked as a stranger beneath a sky of iron; in your sixteenth winter, ancient blood broke the silence.",
     hero_desc: "The shadows moving among mortals covet your radiance. Heed the verse burning in your sleep, cross the waters toward Elida, and be tempered beneath the gaze of Olympus before the Fallen claim your fate.",
-    hero_cta_primary: "Request Beta Access",
+    hero_cta_primary: "Request Alpha Access",
     hero_cta_secondary: "Hear the chronicle",
     hero_scroll: "Descend to the sanctuary",
-    hero_status_live: "Private Beta Vigil · The threshold awaits",
+    hero_status_live: "Private Alpha Vigil · The threshold awaits",
 
     stat_lineages: "Divine bloodlines",
     stat_actives: "Rites of war",
@@ -257,13 +257,13 @@ window.AETHER_I18N = {
     gal_cap_fallen: "The Fallen who traded their oath for greed",
     gal_cap_portal: "The golden threshold waiting beyond the river",
 
-    beta_eyebrow: "CLOSED BETA · SEALED THRESHOLD",
+    beta_eyebrow: "CLOSED ALPHA · SEALED THRESHOLD",
     beta_title: "The threshold remains sealed",
     beta_sub: "Await the Oracle's summons.",
     beta_sealed_msg: "The stars have not yet struck the sixteenth winter. Your lineage still sleeps beneath the veil, and the rivers of Elida deny passage. Keep vigil: when the Oracle speaks the hour, the bronze shall part and the first summons will echo through the storm.",
     beta_locked_btn: "The awakening has not yet begun",
     beta_note: "No bloodline may awaken before its hour.",
-    beta_open_eyebrow: "CLOSED BETA · HERALD REGISTRY",
+    beta_open_eyebrow: "CLOSED ALPHA · HERALD REGISTRY",
     beta_open_title: "Etch your name into the bronze",
     beta_open_sub: "Claim your safe-conduct for Elida's trials. Choose your bloodline and the role with which you shall test Olympus.",
     beta_open_note: "Your submission is visible only to the AETHERBORN team.",
@@ -315,7 +315,7 @@ window.AETHER_I18N = {
     faq_title: "Before crossing the current",
     faq_q1: "What is Elida, and what does the Ekecheiria seal?",
     faq_a1: "Elida is the hallowed forge of the Olympian host, resting between the Alpheios and Peneios rivers. Bound by the bronze-inscribed Ekecheiria, it shelters Aetherborn while Chiron trains them for quests seeking divine favor.",
-    faq_q2: "What awaits in this first vigil of Beta?",
+    faq_q2: "What awaits in this first vigil of Alpha?",
     faq_a2: "The Helios arena, sword, shield, and bow craft, local Listen Server co-op (with Party and mutual Duel modes), the compendium of resistances, and the thirty-degree constellation.",
     faq_q3: "Upon what foundation is AETHERBORN built?",
     faq_a3: "Exclusively upon Unreal Engine 5.8.4, with simulation, combat, and networking forged in C++ under sovereign architecture free of forced Steam dependency.",
@@ -323,11 +323,11 @@ window.AETHER_I18N = {
     faq_a4: "Yes: it remembers your tongue across Spanish, English, and Portuguese, ready to welcome more voices.",
 
     footer_copy: "© 2026 Tinker & Co. · AETHERBORN. All rights reserved.",
-    footer_status: "Status: Active Forge · Private Beta"
+    footer_status: "Status: Active Forge · Private Alpha"
   },
 
   pt: {
-    meta_title: "AETHERBORN · Beta Fechado — O Despertar de Élida",
+    meta_title: "AETHERBORN · Alpha Fechado — O Despertar de Élida",
     skip_to_main: "Ir para o conteúdo",
     preloader_sub: "Despertando as águas de Élida",
     gate_enter: "Entrar em Élida",
@@ -338,18 +338,18 @@ window.AETHER_I18N = {
     nav_systems: "Sistemas",
     nav_gallery: "Arquivo",
     nav_faq: "Oráculo",
-    nav_beta_cta: "Acesso Beta",
+    nav_beta_cta: "Acesso Alpha",
     lin_ledger_title: "Compêndio da Linhagem",
     audio_play: "Ativar música",
     audio_mute: "Silenciar música",
 
-    hero_eyebrow: "BETA FECHADO · UNREAL ENGINE 5.8",
+    hero_eyebrow: "ALPHA FECHADO · UNREAL ENGINE 5.8",
     hero_tagline: "Foste estrangeiro sob um céu de ferro; no décimo sexto inverno, o sangue antigo rompeu o silêncio.",
     hero_desc: "As sombras que caminham entre os mortais cobiçam teu fulgor. Ouve o verso que arde em teus sonhos, cruza as águas rumo a Élida e forja-te sob o olhar do Olimpo antes que os Caídos reclamem teu destino.",
-    hero_cta_primary: "Solicitar acesso ao Beta",
+    hero_cta_primary: "Solicitar acesso ao Alpha",
     hero_cta_secondary: "Ouvir a crônica",
     hero_scroll: "Desce ao santuário",
-    hero_status_live: "Vigília de Beta Privado · O limiar aguarda",
+    hero_status_live: "Vigília de Alpha Privado · O limiar aguarda",
 
     stat_lineages: "Estirpes divinas",
     stat_actives: "Ritos de combate",
@@ -418,13 +418,13 @@ window.AETHER_I18N = {
     gal_cap_fallen: "Os Caídos que renderam o juramento à cobiça",
     gal_cap_portal: "O limiar dourado que aguarda além do rio",
 
-    beta_eyebrow: "BETA FECHADO · LIMIAR SELADO",
+    beta_eyebrow: "ALPHA FECHADO · LIMIAR SELADO",
     beta_title: "O limiar ainda permanece selado",
     beta_sub: "Aguarda o chamado do Oráculo.",
     beta_sealed_msg: "As estrelas ainda não marcaram o décimo sexto inverno. Tua ascendência dorme em silêncio sob o véu, e os rios de Élida ainda vedam a passagem. Aguarda: quando o Oráculo anunciar a hora, o bronze se abrirá e o primeiro chamado ecoará entre as nuvens.",
     beta_locked_btn: "O despertar ainda não começou",
     beta_note: "Nenhum sangue pode despertar antes da hora.",
-    beta_open_eyebrow: "BETA FECHADO · REGISTO DE ARAUTOS",
+    beta_open_eyebrow: "ALPHA FECHADO · REGISTO DE ARAUTOS",
     beta_open_title: "Grava o teu nome no bronze",
     beta_open_sub: "Reclama o teu salvo-conduto para as provas de Élida. Escolhe a tua estirpe e o papel com que testarás o Olimpo.",
     beta_open_note: "Os teus dados são visíveis apenas para a equipa de AETHERBORN.",
@@ -476,7 +476,7 @@ window.AETHER_I18N = {
     faq_title: "Antes de cruzar a corrente",
     faq_q1: "O que é Élida e o que sela a Ekecheiria?",
     faq_a1: "Élida é a forja sagrada do exército do Olimpo entre os rios Alfeu e Peneu. Sob a Ekecheiria gravada em bronze, ampara os Aetherborn enquanto Quíron os prepara para gestas diante dos deuses.",
-    faq_q2: "O que aguarda nesta primeira vigília de Beta?",
+    faq_q2: "O que aguarda nesta primeira vigília de Alpha?",
     faq_a2: "Arena de Helios, espada, escudo e arco, cooperativo local Listen Server (Party e Duelo mútuo), compêndio de resistências e constelação de trinta graus.",
     faq_q3: "Sobre que alicerces se ergue AETHERBORN?",
     faq_a3: "Exclusivamente sobre Unreal Engine 5.8.4, com simulação, combate e rede em C++ sem dependência obrigatória de Steam.",
@@ -484,6 +484,6 @@ window.AETHER_I18N = {
     faq_a4: "Sim: guarda tua língua entre espanhol, inglês e português.",
 
     footer_copy: "© 2026 Tinker & Co. · AETHERBORN. Todos os direitos reservados.",
-    footer_status: "Estado: Forja ativa · Beta Privado"
+    footer_status: "Estado: Forja ativa · Alpha Privado"
   }
 };

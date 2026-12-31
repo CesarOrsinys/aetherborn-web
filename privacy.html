@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AETHERBORN · Política de Privacidad / Privacy Policy</title>
+  <meta name="description" content="Aviso de privacidad de la extensión de Twitch y la web oficial de AETHERBORN (Tinker & Co.)." />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/img/favicon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #05070c;
+      --panel: #0a0e18;
+      --gold: #eab95c;
+      --gold-light: #fde8b2;
+      --ether: #22d3ee;
+      --ink: #e4ded2;
+      --muted: rgba(228, 222, 210, 0.7);
+      --meander: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10' viewBox='0 0 20 10' fill='none' stroke='%23eab95c' stroke-opacity='0.45' stroke-width='1'%3E%3Cpath d='M0 9h16V2H6v4h6V4H9'/%3E%3C/svg%3E");
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 50% 0%, #101728 0%, var(--bg) 52%);
+      color: var(--ink);
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      line-height: 1.7;
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 44px 20px 68px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 22px;
+      margin-bottom: 30px;
+      border-bottom: 1px solid rgba(234, 185, 92, 0.22);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--gold-light);
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 18px;
+      letter-spacing: 0.16em;
+    }
+    .brand img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+    .back-link {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      text-decoration: none;
+      padding: 8px 14px;
+      border: 1px solid rgba(234, 185, 92, 0.42);
+      transition: border-color 0.2s ease, color 0.2s ease;
+    }
+    .back-link:hover {
+      border-color: var(--gold-light);
+      color: #fff;
+    }
+    .lang-jump {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 22px;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .lang-jump a {
+      color: var(--ether);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(34, 211, 238, 0.35);
+      padding-bottom: 2px;
+    }
+    .panel {
+      position: relative;
+      background: linear-gradient(180deg, rgba(12, 16, 26, 0.94) 0%, rgba(6, 9, 15, 0.98) 100%);
+      border: 1px solid rgba(234, 185, 92, 0.22);
+      padding: 28px 28px 26px;
+      margin-bottom: 28px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+    }
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      pointer-events: none;
+      background:
+        linear-gradient(var(--gold), var(--gold)) left top / 16px 1px no-repeat,
+        linear-gradient(var(--gold), var(--gold)) left top / 1px 16px no-repeat,
+        linear-gradient(var(--gold), var(--gold)) right top / 16px 1px no-repeat,
+        linear-gradient(var(--gold), var(--gold)) right top / 1px 16px no-repeat,
+        linear-gradient(var(--gold), var(--gold)) left bottom / 16px 1px no-repeat,
+        linear-gradient(var(--gold), var(--gold)) left bottom / 1px 16px no-repeat,
+        linear-gradient(var(--gold), var(--gold)) right bottom / 16px 1px no-repeat,
+        linear-gradient(var(--gold), var(--gold)) right bottom / 1px 16px no-repeat;
+      opacity: 0.6;
+    }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .eyebrow::after {
+      content: "";
+      flex: 1;
+      height: 10px;
+      background-image: var(--meander);
+      background-repeat: repeat-x;
+      background-position: left center;
+      opacity: 0.7;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: clamp(22px, 3.2vw, 30px);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--gold-light);
+    }
+    .updated {
+      margin: 0 0 20px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    h2 {
+      margin: 22px 0 8px;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--gold-light);
+    }
+    p, li {
+      margin: 0 0 10px;
+      font-size: 14.5px;
+      color: rgba(228, 222, 210, 0.88);
+    }
+    ul {
+      margin: 6px 0 14px;
+      padding-left: 20px;
+    }
+    code {
+      font-size: 13px;
+      color: var(--ether);
+      background: rgba(34, 211, 238, 0.08);
+      padding: 1px 5px;
+      border: 1px solid rgba(34, 211, 238, 0.2);
+    }
+    a.ext {
+      color: var(--ether);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(34, 211, 238, 0.35);
+    }
+    footer {
+      text-align: center;
+      padding-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+    @media (max-width: 600px) {
+      .wrap { padding: 26px 14px 48px; }
+      header { flex-direction: column; align-items: flex-start; }
+      .panel { padding: 22px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="./">
+        <img src="assets/img/aether_logo.png" alt="AETHERBORN" />
+        <span>AETHERBORN</span>
+      </a>
+      <a class="back-link" href="./">← Volver a la web</a>
+    </header>
+
+    <nav class="lang-jump" aria-label="Idioma / Language">
+      <a href="#es">Español</a>
+      <span>·</span>
+      <a href="#en">English</a>
+    </nav>
+
+    <!-- ══════════════ ESPAÑOL ══════════════ -->
+    <section id="es" class="panel" lang="es">
+      <div class="eyebrow">Aviso de Privacidad · ES</div>
+      <h1>Política de Privacidad</h1>
+      <p class="updated">Última actualización: 31 de diciembre de 2026 · Responsable: Tinker &amp; Co. (proyecto AETHERBORN).</p>
+
+      <h2>1. Extensión de Twitch (escritorio y móvil)</h2>
+      <p>La extensión de Twitch <strong>AETHERBORN Alpha</strong> (<code>aetherborn-alpha</code>) está diseñada con recogida mínima de datos:</p>
+      <ul>
+        <li><strong>No recopila datos personales de los espectadores:</strong> no accede a tu identidad de Twitch, nombre de usuario, correo electrónico, ID de usuario, cookies ni historial de navegación.</li>
+        <li><strong>Sin seguimiento ni analíticas de terceros:</strong> no incluye píxeles publicitarios, scripts de analítica ni peticiones externas mientras se muestra sobre el directo o en el panel móvil.</li>
+        <li><strong>Configuración del streamer:</strong> los ajustes elegidos por el canal (código de referido opcional <code>ref</code>, frecuencia de aparición, duración visible, idioma y esquina) se guardan únicamente en el servicio nativo de configuración de Twitch (<em>broadcaster segment</em>).</li>
+        <li><strong>Enlaces externos:</strong> al hacer clic en el logo o el banner, se abre la web oficial (<code>https://cesarorsinys.github.io/aetherborn-web/</code>) en una nueva pestaña, añadiendo opcionalmente el parámetro <code>?ref=CODIGO</code> definido por el streamer.</li>
+      </ul>
+
+      <h2>2. Web oficial y código de referido</h2>
+      <ul>
+        <li>Visitar la web no envía datos personales a ningún servidor propio.</li>
+        <li>Si entras mediante un enlace con <code>?ref=CODIGO</code>, ese código se almacena <strong>únicamente en el almacenamiento local de tu navegador</strong> (<code>localStorage</code>) y se sustituye si vuelves a entrar con otro enlace. No se transmite al backend hasta que envías voluntariamente el formulario de la Alpha Cerrada.</li>
+      </ul>
+
+      <h2>3. Formulario de Alpha Cerrada y colaboración (opcional)</h2>
+      <p>Si decides inscribirte de forma voluntaria en el formulario de la web, los datos que facilitas (nombre o apodo, correo electrónico, plataforma, linaje/rol elegido, código de referido opcional y, si marcas la casilla de colaborador, disciplina, URL de portafolio y mensaje) se utilizan <strong>exclusivamente</strong> para gestionar invitaciones a la Alpha Cerrada y solicitudes de colaboración del proyecto.</p>
+      <p>No vendemos ni cedemos estos datos a terceros con fines comerciales. Las solicitudes se almacenan mediante Google Apps Script en una hoja privada de Google Sheets accesible únicamente por el responsable del proyecto.</p>
+
+      <h2>4. Derechos y supresión de datos</h2>
+      <p>Puedes borrar el código de referido local en cualquier momento limpiando los datos del sitio en tu navegador. Para solicitar la consulta o eliminación de una solicitud enviada en la web, puedes abrir un aviso en el repositorio público <a class="ext" href="https://github.com/CesarOrsinys/aetherborn-web/issues" target="_blank" rel="noopener noreferrer">CesarOrsinys/aetherborn-web</a> indicando el correo o referencia (sin publicar datos sensibles en abierto).</p>
+    </section>
+
+    <!-- ══════════════ ENGLISH ══════════════ -->
+    <section id="en" class="panel" lang="en">
+      <div class="eyebrow">Privacy Notice · EN</div>
+      <h1>Privacy Policy</h1>
+      <p class="updated">Last updated: December 31, 2026 · Data controller: Tinker &amp; Co. (AETHERBORN project).</p>
+
+      <h2>1. Twitch Extension (Desktop &amp; Mobile)</h2>
+      <p>The <strong>AETHERBORN Alpha</strong> Twitch Extension (<code>aetherborn-alpha</code>) follows a strict data-minimization approach:</p>
+      <ul>
+        <li><strong>No viewer personal data collected:</strong> the extension does not request, read, store, or transmit Twitch viewer identities, usernames, emails, user IDs, cookies, or browsing history.</li>
+        <li><strong>No third-party tracking or ads:</strong> there are no analytics SDKs, advertising pixels, or external network requests made by the video overlay or mobile view.</li>
+        <li><strong>Broadcaster configuration only:</strong> settings chosen by the channel owner (optional referral code <code>ref</code>, cycle interval, display duration, language, and corner) are stored strictly in Twitch's built-in Configuration Service (<em>broadcaster segment</em>).</li>
+        <li><strong>Outbound link:</strong> clicking the crest or banner opens the official website (<code>https://cesarorsinys.github.io/aetherborn-web/</code>) in a new tab, optionally appending the broadcaster's <code>?ref=CODE</code> parameter.</li>
+      </ul>
+
+      <h2>2. Official Website &amp; Referral Code</h2>
+      <ul>
+        <li>Simply browsing the website does not transmit personal data to any project backend.</li>
+        <li>When visiting via a <code>?ref=CODE</code> link, the code is saved <strong>solely in your browser's local storage</strong> (<code>localStorage</code>) and overwritten if you visit with another referral link. It is only sent to the backend if you voluntarily submit the Closed Alpha sign-up form.</li>
+      </ul>
+
+      <h2>3. Closed Alpha &amp; Collaborator Form (Optional)</h2>
+      <p>If you voluntarily submit the website sign-up form, the information you provide (name/alias, email address, platform, chosen lineage/role, optional referral code, and—if opting in as a collaborator—discipline, portfolio URL, and message) is used <strong>solely</strong> to manage Closed Alpha invitations and project collaboration inquiries.</p>
+      <p>We never sell or share this data for advertising. Submissions are forwarded via Google Apps Script to a private Google Sheet accessible only to the project owner.</p>
+
+      <h2>4. Data Access &amp; Deletion</h2>
+      <p>You can clear the locally stored referral code at any time via your browser's site data settings. To request access or deletion of a submitted form entry, please contact the project maintainer via <a class="ext" href="https://github.com/CesarOrsinys/aetherborn-web/issues" target="_blank" rel="noopener noreferrer">CesarOrsinys/aetherborn-web</a> (do not post private email addresses publicly in an issue).</p>
+    </section>
+
+    <footer>© 2026 Tinker &amp; Co. · AETHERBORN. Todos los derechos reservados.</footer>
+  </div>
+</body>
+</html>

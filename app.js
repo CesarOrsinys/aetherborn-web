@@ -15,7 +15,23 @@
 
   const t = (key) => (I18N[currentLang] && I18N[currentLang][key]) || I18N.es[key] || key;
 
-  // ── 0) Always start cleanly at the top on reload (no stuck scroll/hash) ──
+  // ── 0) Capture referral code (?ref=CODE), always overwrite on each visit ──
+  // Sent to backend ONLY when the user actually submits the Beta form.
+  (() => {
+    const params = new URLSearchParams(window.location.search);
+    const rawRef = params.get('ref') || params.get('referral') || params.get('r') || '';
+    const cleanRef = rawRef.trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32);
+    if (cleanRef) {
+      localStorage.setItem('aetherborn_ref', cleanRef);
+      params.delete('ref');
+      params.delete('referral');
+      params.delete('r');
+      const qs = params.toString();
+      history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : ''));
+    }
+  })();
+
+  // Always start cleanly at the top on reload (no stuck scroll/hash)
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   if (window.location.hash) {
     history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -640,6 +656,7 @@
       collabRole: wantsCollab && collabRoleSel ? collabRoleSel.value : '',
       portfolioUrl: wantsCollab ? portfolioUrl : '',
       collabMessage: wantsCollab ? collabMsg : '',
+      ref: localStorage.getItem('aetherborn_ref') || '',
       website: hpVal,
       code, lang: currentLang, at: new Date().toISOString()
     };

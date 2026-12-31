@@ -712,6 +712,7 @@
     bgMusic.volume = 0;
 
     // Disarm gesture unlock once active or explicitly muted
+    const GESTURE_EVENTS = ['pointerdown', 'pointerup', 'click', 'keydown', 'touchstart'];
     const onFirstGesture = (e) => {
       if (e.target && e.target.closest && e.target.closest('#audioToggle')) {
         removeGestureHooks();
@@ -724,8 +725,7 @@
       }
     };
     const removeGestureHooks = () => {
-      window.removeEventListener('pointerdown', onFirstGesture);
-      window.removeEventListener('keydown', onFirstGesture);
+      GESTURE_EVENTS.forEach(ev => window.removeEventListener(ev, onFirstGesture));
     };
 
     audioToggle.addEventListener('click', () => {
@@ -742,11 +742,17 @@
     });
 
     if (!userMuted) {
-      startMusic().then(ok => {
-        if (!ok) {
-          window.addEventListener('pointerdown', onFirstGesture, { passive: true });
-          window.addEventListener('keydown', onFirstGesture, { passive: true });
-        }
+      const attemptAutoStart = () => {
+        if (userMuted || !bgMusic.paused) return;
+        startMusic().then(ok => {
+          if (ok) removeGestureHooks();
+        });
+      };
+      GESTURE_EVENTS.forEach(ev => window.addEventListener(ev, onFirstGesture, { passive: true }));
+      attemptAutoStart();
+      window.addEventListener('load', attemptAutoStart, { once: true });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && !userMuted && bgMusic.paused) attemptAutoStart();
       });
     }
     updateAudioLabel();

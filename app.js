@@ -558,7 +558,7 @@
 
   // ── 11) Beta Registration Flow + Collaborator Forge Drawer + Forged Herald Ticket ──
   // Plug a Formspree / Google Apps Script / Worker POST URL here to receive live submissions:
-  const BETA_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxURoXeZTCCw8q47SrMy7ZSOsG45P3_fnhNwhqWTepFWQ4Qbm6w3ySu-Qq8CTmcAfJr/exec';
+  const BETA_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwUUPwcrJi8WOWyoVssjmfipgYTsSoTjZ7q-oitkz29_V0N7XAuh0Ff0eWF9H1rajRY/exec';
 
   function populateBetaLineages() {
     const sel = document.getElementById('betaLineage');
@@ -928,7 +928,7 @@
     setTimeout(scheduleAmbientWhisper, 4200);
   }
 
-  // ── 14) Ambient Background Music (Seamless Loop + Volume Control + Auto-unlock) ──
+  // ── 14) Ambient Background Music (Gapless Web Audio API Loop + HTML5 Fallback + Auto-unlock) ──
   const bgMusic = document.getElementById('bgMusic');
   const audioToggle = document.getElementById('audioToggle');
   const audioControl = document.getElementById('audioControl');
@@ -942,6 +942,168 @@
     : DEFAULT_VOL;
   let fadeRaf = null;
   let userMuted = localStorage.getItem('aetherborn_audio_muted') === '1' || targetVol === 0;
+
+  // Web Audio gapless engine state (eliminates the MP3 loop-seam millisecond cut on iOS/Android!)
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  const musicUrl = bgMusic ? (bgMusic.getAttribute('src') || 'assets/audio/aether_theme.mp3?v=3') : '';
+  let audioCtx = null;
+  let gainNode = null;
+  let bufferSource = null;
+  let gaplessBuffer = null;
+  let rawArrayBufferPromise = null;
+  let decodePromise = null;
+  let wantPlaying = false;
+  let webAudioActive = false;
+
+  function ensureAudioContext() {
+    if (!AudioCtx) return null;
+    if (!audioCtx) {
+      try {
+        audioCtx = new AudioCtx();
+        gainNode = audioCtx.createGain();
+        gainNode.gain.value = 0;
+        gainNode.connect(audioCtx.destination);
+      } catch {
+        audioCtx = null;
+        gainNode = null;
+        return null;
+      }
+    }
+    return audioCtx;
+  }
+
+  function decodeAudioCompat(ctx, arrayBuf) {
+    // Copy buffer because some mobile decoders detach the passed ArrayBuffer
+    const copy = arrayBuf.slice(0);
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      const ok = (b) => { if (!settled) { settled = true; resolve(b); } };
+      const fail = (e) => { if (!settled) { settled = true; reject(e); } };
+      try {
+        const p = ctx.decodeAudioData(copy, ok, fail);
+        if (p && typeof p.then === 'function') p.then(ok, fail);
+      } catch (err) {
+        fail(err);
+      }
+    });
+  }
+
+  function buildGaplessBuffer(ctx, rawBuf) {
+    const ch = rawBuf.numberOfChannels;
+    const len = rawBuf.length;
+    const sr = rawBuf.sampleRate;
+    const threshold = 0.0008;
+
+    // Trim any leading/trailing MP3 encoder silence padding across all channels
+    let start = 0;
+    let end = len - 1;
+    outerStart: for (let i = 0; i < len; i++) {
+      for (let c = 0; c < ch; c++) {
+        if (Math.abs(rawBuf.getChannelData(c)[i]) > threshold) { start = i; break outerStart; }
+      }
+    }
+    outerEnd: for (let i = len - 1; i > start; i--) {
+      for (let c = 0; c < ch; c++) {
+        if (Math.abs(rawBuf.getChannelData(c)[i]) > threshold) { end = i; break outerEnd; }
+      }
+    }
+    let cleanLen = end - start + 1;
+    if (cleanLen < sr * 2) {
+      start = 0;
+      cleanLen = len;
+    }
+
+    // Apply a tiny 16 ms equal-power wrap crossfade so loopEnd -> loopStart never clicks or dips
+    const xf = Math.min(Math.floor(0.016 * sr), Math.floor(cleanLen * 0.05));
+    const outLen = cleanLen - xf;
+    const outBuf = ctx.createBuffer(ch, outLen, sr);
+    for (let c = 0; c < ch; c++) {
+      const src = rawBuf.getChannelData(c);
+      const dst = outBuf.getChannelData(c);
+      // Copy main body shifted to start cleanly
+      dst.set(src.subarray(start, start + outLen), 0);
+      // Crossfade the final xf samples seamlessly into the opening xf samples
+      for (let i = 0; i < xf; i++) {
+        const theta = (i / xf) * (Math.PI * 0.5);
+        const tailSample = src[start + outLen + i];
+        const headSample = src[start + i];
+        dst[i] = tailSample * Math.cos(theta) + headSample * Math.sin(theta);
+      }
+    }
+    return outBuf;
+  }
+
+  function prefetchMusicBuffer() {
+    if (!AudioCtx || !musicUrl || rawArrayBufferPromise) return rawArrayBufferPromise;
+    rawArrayBufferPromise = fetch(musicUrl)
+      .then((res) => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.arrayBuffer();
+      })
+      .catch(() => {
+        rawArrayBufferPromise = null;
+        return null;
+      });
+    return rawArrayBufferPromise;
+  }
+
+  function ensureGaplessBuffer() {
+    if (gaplessBuffer) return Promise.resolve(gaplessBuffer);
+    if (decodePromise) return decodePromise;
+    const ctx = ensureAudioContext();
+    if (!ctx) return Promise.resolve(null);
+    const p = prefetchMusicBuffer();
+    if (!p) return Promise.resolve(null);
+    decodePromise = p
+      .then((arr) => (arr ? decodeAudioCompat(ctx, arr) : null))
+      .then((rawBuf) => {
+        if (!rawBuf) return null;
+        gaplessBuffer = buildGaplessBuffer(ctx, rawBuf);
+        return gaplessBuffer;
+      })
+      .catch(() => null)
+      .finally(() => { decodePromise = null; });
+    return decodePromise;
+  }
+
+  function rampGain(to, durationMs = 700, onDone) {
+    if (!audioCtx || !gainNode) return;
+    const now = audioCtx.currentTime;
+    const g = gainNode.gain;
+    const clampedTo = Math.max(0, Math.min(1, to));
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(g.value, now);
+    g.linearRampToValueAtTime(clampedTo, now + Math.max(0.01, durationMs / 1000));
+    if (onDone) setTimeout(onDone, Math.max(20, durationMs + 15));
+  }
+
+  function stopBufferSource() {
+    if (bufferSource) {
+      try { bufferSource.stop(); } catch { }
+      try { bufferSource.disconnect(); } catch { }
+      bufferSource = null;
+    }
+    webAudioActive = false;
+  }
+
+  function startWebAudioLoop(offsetSec = 0, fadeMs = 850) {
+    if (!audioCtx || !gainNode || !gaplessBuffer) return false;
+    stopBufferSource();
+    const src = audioCtx.createBufferSource();
+    src.buffer = gaplessBuffer;
+    src.loop = true;
+    src.loopStart = 0;
+    src.loopEnd = gaplessBuffer.duration;
+    src.connect(gainNode);
+    const safeOffset = gaplessBuffer.duration > 0 ? (offsetSec % gaplessBuffer.duration) : 0;
+    gainNode.gain.cancelScheduledValues(audioCtx.currentTime);
+    gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+    src.start(0, safeOffset);
+    bufferSource = src;
+    webAudioActive = true;
+    rampGain(targetVol, fadeMs);
+    return true;
+  }
 
   function syncVolumeUI(vol, mutedState) {
     const shown = mutedState ? 0 : Math.round(vol * 100);
@@ -960,15 +1122,20 @@
     if (audioVolPct) audioVolPct.textContent = shown + '%';
   }
 
+  function isMusicPlaying() {
+    if (webAudioActive && audioCtx && audioCtx.state === 'running' && targetVol > 0 && !userMuted) return true;
+    return !!(bgMusic && !bgMusic.paused && !bgMusic.muted && bgMusic.volume > 0);
+  }
+
   function updateAudioLabel() {
     if (!audioToggle || !bgMusic) return;
-    const isPlaying = !bgMusic.paused && !bgMusic.muted && bgMusic.volume > 0;
+    const isPlaying = isMusicPlaying();
     audioToggle.classList.toggle('playing', isPlaying);
     audioToggle.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
     const lbl = t(isPlaying ? 'audio_mute' : 'audio_play');
     audioToggle.setAttribute('aria-label', lbl);
     audioToggle.setAttribute('title', lbl);
-    syncVolumeUI(targetVol, userMuted || bgMusic.muted);
+    syncVolumeUI(targetVol, userMuted || (!webAudioActive && bgMusic.muted));
   }
 
   function fadeVolume(to, durationMs = 700, onDone) {
@@ -995,8 +1162,56 @@
       targetVol = 0.35;
       localStorage.setItem('aetherborn_audio_vol', String(targetVol));
     }
+    wantPlaying = true;
     bgMusic.muted = false;
-    // If <audio autoplay> already started playback, just ensure volume fades smoothly to targetVol!
+
+    const ctx = ensureAudioContext();
+    if (ctx) {
+      if (ctx.state !== 'running') {
+        ctx.resume().catch(() => { });
+      }
+      // If decoded buffer is already ready, start sample-accurate gapless Web Audio loop immediately!
+      if (gaplessBuffer) {
+        if (!bgMusic.paused) {
+          const offset = bgMusic.currentTime || 0;
+          bgMusic.pause();
+          startWebAudioLoop(offset, 260);
+        } else if (!webAudioActive) {
+          startWebAudioLoop(0, 850);
+        } else {
+          rampGain(targetVol, 450);
+        }
+        updateAudioLabel();
+        return Promise.resolve(true);
+      }
+      // Otherwise start HTML5 <audio> right inside the user gesture for instant playback,
+      // then seamlessly upgrade to the gapless Web Audio buffer as soon as decoding completes!
+      const html5Start = (!bgMusic.paused)
+        ? Promise.resolve(true)
+        : ((bgMusic.volume = 0), bgMusic.play().then(() => { fadeVolume(targetVol, 700); return true; }).catch(() => false));
+
+      ensureGaplessBuffer().then((buf) => {
+        if (!buf || !wantPlaying || userMuted || !audioCtx) return;
+        const activate = () => {
+          if (!wantPlaying || userMuted || !audioCtx || audioCtx.state !== 'running' || webAudioActive) return;
+          const offset = (!bgMusic.paused && bgMusic.currentTime) ? bgMusic.currentTime : 0;
+          if (!bgMusic.paused) {
+            fadeVolume(0, 120, () => { bgMusic.pause(); });
+          }
+          startWebAudioLoop(offset, 180);
+          updateAudioLabel();
+        };
+        if (audioCtx.state === 'running') {
+          activate();
+        } else {
+          audioCtx.resume().then(activate).catch(() => { });
+        }
+      });
+
+      return html5Start.then((ok) => { updateAudioLabel(); return ok; });
+    }
+
+    // Fallback when Web Audio API isn't supported
     if (!bgMusic.paused) {
       if (Math.abs(bgMusic.volume - targetVol) > 0.01) fadeVolume(targetVol, 500);
       updateAudioLabel();
@@ -1014,16 +1229,43 @@
   }
 
   function stopMusic() {
-    if (!bgMusic) return;
-    fadeVolume(0, 320, () => {
-      bgMusic.pause();
+    wantPlaying = false;
+    if (webAudioActive && audioCtx && gainNode) {
+      rampGain(0, 320, () => {
+        if (!wantPlaying) {
+          stopBufferSource();
+          updateAudioLabel();
+        }
+      });
+    }
+    if (bgMusic && !bgMusic.paused) {
+      fadeVolume(0, 320, () => {
+        if (!wantPlaying) {
+          bgMusic.pause();
+          updateAudioLabel();
+        }
+      });
+    } else {
       updateAudioLabel();
-    });
+    }
   }
 
   if (bgMusic && audioToggle) {
-    // Only initialize volume to 0 if playback hasn't already started via HTML autoplay!
+    // Begin fetching the MP3 right away so the gapless buffer is ready when the user enters!
+    prefetchMusicBuffer();
     if (bgMusic.paused) bgMusic.volume = 0;
+
+    // Keep iOS Safari AudioContext alive after locking/unlocking or switching tabs
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && wantPlaying && !userMuted && audioCtx && audioCtx.state !== 'running') {
+        audioCtx.resume().then(() => {
+          if (wantPlaying && !userMuted && !webAudioActive && gaplessBuffer) {
+            startWebAudioLoop(0, 400);
+          }
+          updateAudioLabel();
+        }).catch(() => { });
+      }
+    });
 
     // Disarm gesture unlock once active or explicitly muted
     const GESTURE_EVENTS = ['pointerdown', 'pointerup', 'click', 'keydown', 'touchstart'];
@@ -1044,7 +1286,7 @@
     };
 
     audioToggle.addEventListener('click', () => {
-      if (bgMusic.paused || bgMusic.muted || userMuted) {
+      if (!isMusicPlaying() || userMuted) {
         userMuted = false;
         localStorage.setItem('aetherborn_audio_muted', '0');
         removeGestureHooks();
@@ -1066,7 +1308,9 @@
 
         if (vol === 0) {
           userMuted = true;
+          wantPlaying = false;
           localStorage.setItem('aetherborn_audio_muted', '1');
+          stopBufferSource();
           bgMusic.volume = 0;
           bgMusic.muted = true;
           bgMusic.pause();
@@ -1075,14 +1319,21 @@
         }
 
         userMuted = false;
+        wantPlaying = true;
         localStorage.setItem('aetherborn_audio_muted', '0');
         removeGestureHooks();
-        bgMusic.muted = false;
-        bgMusic.volume = vol;
-        if (bgMusic.paused) {
-          bgMusic.play().then(updateAudioLabel).catch(updateAudioLabel);
-        } else {
+        if (webAudioActive && audioCtx && gainNode) {
+          if (audioCtx.state !== 'running') audioCtx.resume().catch(() => { });
+          rampGain(vol, 40);
           updateAudioLabel();
+        } else {
+          bgMusic.muted = false;
+          bgMusic.volume = vol;
+          if (bgMusic.paused) {
+            startMusic();
+          } else {
+            updateAudioLabel();
+          }
         }
       });
     }
@@ -1117,7 +1368,6 @@
     };
 
     if (!userMuted) {
-      // Still attempt eager start if browser site-permission already allows autoplay
       const attemptAutoStart = () => {
         if (userMuted) return;
         startMusic().then(ok => {
@@ -1127,7 +1377,7 @@
       GESTURE_EVENTS.forEach(ev => window.addEventListener(ev, onFirstGesture, { passive: true }));
       attemptAutoStart();
       bgMusic.addEventListener('playing', () => {
-        if (!userMuted && Math.abs(bgMusic.volume - targetVol) > 0.01) fadeVolume(targetVol, 600);
+        if (!userMuted && !webAudioActive && Math.abs(bgMusic.volume - targetVol) > 0.01) fadeVolume(targetVol, 600);
         updateAudioLabel();
         removeGestureHooks();
       });
